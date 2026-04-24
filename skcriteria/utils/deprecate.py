@@ -159,11 +159,7 @@ def deprecated(*, reason, version):
     )
 
     def _dec(func):
-        decorated_func = add_warning(func)
-        decorated_func.__doc__ = add_sphinx_deprecated_directive(
-            func.__doc__, reason=reason, version=version
-        )
-        return decorated_func
+        pass
 
     return _dec
 
@@ -199,10 +195,6 @@ def will_change(*, reason, version):
     )
 
     def _dec(func):
-        decorated_func = add_warning(func)
-        decorated_func.__doc__ = add_sphinx_deprecated_directive(
-            func.__doc__, reason=reason, version=version
-        )
-        return decorated_func
+        pass
 
     return _dec

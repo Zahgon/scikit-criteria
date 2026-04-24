@@ -74,10 +74,7 @@ def add_value_to_zero(arr, value, axis=None):
                [ 2.5, 3.5]])
 
     """
-    arr = np.asarray(arr)
-    zeros = np.any(arr == 0, axis=axis, keepdims=True)
-    increment = zeros * value
-    return arr + increment
+    pass
 
 
 class AddValueToZero(SKCMatrixAndWeightTransformerABC):
@@ -98,12 +95,12 @@ class AddValueToZero(SKCMatrixAndWeightTransformerABC):
     @property
     def value(self):
         """Value to add to the matrix/weight when a zero is found."""
-        return self._eps
+        pass
 
     @doc_inherit(SKCMatrixAndWeightTransformerABC._transform_weights)
     def _transform_weights(self, weights):
-        return add_value_to_zero(weights, value=self.value, axis=None)
+        pass
 
     @doc_inherit(SKCMatrixAndWeightTransformerABC._transform_matrix)
     def _transform_matrix(self, matrix):
-        return add_value_to_zero(matrix, value=self.value, axis=0)
+        pass

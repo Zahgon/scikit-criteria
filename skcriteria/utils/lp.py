@@ -36,9 +36,7 @@ from .doctools import doc_inherit
 
 def is_solver_available(solver):
     """Return True if the solver is available."""
-    return solver is None or solver.upper() in ["PULP"] + pulp.listSolvers(
-        onlyAvailable=True
-    )
+    pass
 
 
 # =============================================================================
@@ -189,7 +187,7 @@ class _LPBase:
     @property
     def v(self):
         """Access to underlining variables."""
-        return Bunch("variables", self._problem.variablesDict())
+        pass
 
     def subject_to(self, *args):
         """Add a constraint to a underliying puLP problem.
@@ -206,9 +204,7 @@ class _LPBase:
 
 
         """
-        for c in args:
-            self._problem += c
-        return self
+        pass
 
     def solve(self):
         """Solve the underlying problem and create a report as a dict.
@@ -221,28 +217,7 @@ class _LPBase:
             Report of the problem as dict-like.
 
         """
-        problem = self._problem.copy()
-        problem.solve()
-
-        objective = pulp.value(problem.objective)
-
-        variables, values = [], []
-        for v in problem.variables():
-            variables.append(v.name)
-            values.append(v.varValue)
-
-        status = pulp.LpStatus[problem.status]
-
-        result_dict = {
-            "lp_status_code": problem.status,
-            "lp_status": status,
-            "lp_objective": objective,
-            "lp_variables": np.asarray(variables),
-            "lp_values": np.asarray(values),
-            "lp_problem": problem,
-        }
-
-        return Bunch(name="result", data=result_dict)
+        pass
 
 
 # =============================================================================

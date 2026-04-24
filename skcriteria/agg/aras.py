@@ -46,23 +46,7 @@ def aras(matrix, weights, ideal):
     ideal : ndarray of shape (n_criteria,)
         The ideal alternative, provided separately.
     """
-    # apply weights to the deision matrix and the ideal alternative
-    wmtx = np.multiply(matrix, weights)
-    wideal = np.multiply(ideal, weights)
-
-    # compute the weighted score of each alternative
-    score = np.sum(wmtx, axis=1)
-    ideal_score = np.sum(wideal)
-
-    # calculate utility values
-    utility = score / ideal_score
-
-    return (
-        rank.rank_values(utility, reverse=True),
-        score,
-        utility,
-        ideal_score,
-    )
+    pass
 
 
 class ARAS(SKCDecisionMakerABC):
@@ -96,34 +80,11 @@ class ARAS(SKCDecisionMakerABC):
     @doc_inherit(SKCDecisionMakerABC._evaluate_data)
     def _evaluate_data(self, matrix, weights, ideal, **kwargs):
 
-        ranking, scores, utility, ideal_score = aras(matrix, weights, ideal)
-
-        if np.any(utility > 1):
-            invalid_utility_indexes = np.where(utility > 1)[0]
-            desc_warn = "\n".join(
-                f"  - Index: {idx}, Value of utility: {utility[idx]:.4f}"
-                for idx in invalid_utility_indexes
-            )
-            warnings.warn(
-                "Some computed utility are greater than 1, which suggests the "
-                "provided ideal alternative may not be greater than or equal "
-                "to the maximum values of the decision matrix.\n\n"
-                "Details of utilities > 1:\n"
-                f"{desc_warn}\n"
-                "Please ensure the ideal alternative is valid."
-            )
-
-        return ranking, {
-            "score": scores,
-            "utility": utility,
-            "ideal_score": ideal_score,
-        }
+        pass
 
     @doc_inherit(SKCDecisionMakerABC._make_result)
     def _make_result(self, alternatives, values, extra):
-        return RankResult(
-            "ARAS", alternatives=alternatives, values=values, extra=extra
-        )
+        pass
 
     def evaluate(self, dm, *, ideal=None):
         """Evaluate the alternatives in the given decision matrix using ARAS.
@@ -159,17 +120,4 @@ class ARAS(SKCDecisionMakerABC):
         :py:class:`skcriteria.data.RankResult`
             Ranking.
         """
-        if np.any(dm.minwhere):
-            raise ValueError(
-                "ARAS can't operate with minimization objectives. "
-                "Consider reversing the weights."
-            )
-        if ideal is None:
-            ideal = np.max(dm.matrix.to_numpy(), axis=0)
-        elif dm.matrix.shape[1] != len(ideal):
-            raise ValueError(
-                "The ideal alternative must have the same number of "
-                "criteria as the decision matrix."
-            )
-
-        return self._evaluate_dm(dm, ideal=ideal)
+        pass

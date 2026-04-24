@@ -36,16 +36,7 @@ with hidden():
 
 def ratio(matrix, objectives, weights):
     """Execute ratio MOORA without any validation."""
-    # change the sign the minimization criteria
-    # If we multiply by -1 (min) the weights,
-    # when we multipliying this weights by the matrix we emulate
-    # the -+ ratio mora strategy
-    objective_x_weights = weights * objectives
-
-    # calculate ranking by inner prodcut
-    rank_mtx = np.inner(matrix, objective_x_weights)
-    score = np.squeeze(np.asarray(rank_mtx))
-    return rank.rank_values(score, reverse=True), score
+    pass
 
 
 class RatioMOORA(SKCDecisionMakerABC):
@@ -79,14 +70,11 @@ class RatioMOORA(SKCDecisionMakerABC):
 
     @doc_inherit(SKCDecisionMakerABC._evaluate_data)
     def _evaluate_data(self, matrix, objectives, weights, **kwargs):
-        rank, score = ratio(matrix, objectives, weights)
-        return rank, {"score": score}
+        pass
 
     @doc_inherit(SKCDecisionMakerABC._make_result)
     def _make_result(self, alternatives, values, extra):
-        return RankResult(
-            "RatioMOORA", alternatives=alternatives, values=values, extra=extra
-        )
+        pass
 
 
 # =============================================================================
@@ -96,18 +84,7 @@ class RatioMOORA(SKCDecisionMakerABC):
 
 def refpoint(matrix, objectives, weights):
     """Execute reference point MOORA without any validation."""
-    # max and min reference points
-    rpmax = np.max(matrix, axis=0)
-    rpmin = np.min(matrix, axis=0)
-
-    # merge two reference points acoording objectives
-    mask = np.where(objectives == Objective.MAX.value, objectives, 0)
-    reference_point = np.where(mask, rpmax, rpmin)
-
-    # create rank matrix
-    rank_mtx = np.max(np.abs(weights * (matrix - reference_point)), axis=1)
-    score = np.squeeze(np.asarray(rank_mtx))
-    return rank.rank_values(score), score, reference_point
+    pass
 
 
 class ReferencePointMOORA(SKCDecisionMakerABC):
@@ -144,17 +121,11 @@ class ReferencePointMOORA(SKCDecisionMakerABC):
 
     @doc_inherit(SKCDecisionMakerABC._evaluate_data)
     def _evaluate_data(self, matrix, objectives, weights, **kwargs):
-        rank, score, reference_point = refpoint(matrix, objectives, weights)
-        return rank, {"score": score, "reference_point": reference_point}
+        pass
 
     @doc_inherit(SKCDecisionMakerABC._make_result)
     def _make_result(self, alternatives, values, extra):
-        return RankResult(
-            "ReferencePointMOORA",
-            alternatives=alternatives,
-            values=values,
-            extra=extra,
-        )
+        pass
 
 
 # =============================================================================
@@ -164,23 +135,7 @@ class ReferencePointMOORA(SKCDecisionMakerABC):
 
 def fmf(matrix, objectives, weights):
     """Execute Full Multiplicative Form without any validation."""
-    weighted_matrix = np.log(np.multiply(matrix, weights))
-
-    if Objective.MAX.value in objectives:
-        max_columns = weighted_matrix[:, objectives == Objective.MAX.value]
-        Aj = np.sum(max_columns, axis=1)
-    else:
-        Aj = 1.0
-
-    if Objective.MIN.value in objectives:
-        min_columns = weighted_matrix[:, objectives == Objective.MIN.value]
-        Bj = np.sum(min_columns, axis=1)
-    else:
-        Bj = 0.0
-
-    score = Aj - Bj
-
-    return rank.rank_values(score, reverse=True), score
+    pass
 
 
 class FullMultiplicativeForm(SKCDecisionMakerABC):
@@ -232,21 +187,11 @@ class FullMultiplicativeForm(SKCDecisionMakerABC):
 
     @doc_inherit(SKCDecisionMakerABC._evaluate_data)
     def _evaluate_data(self, matrix, objectives, weights, **kwargs):
-        if np.any(matrix <= 0):
-            raise ValueError(
-                "FullMultiplicativeForm can't operate with values <= 0"
-            )
-        rank, score = fmf(matrix, objectives, weights)
-        return rank, {"score": score}
+        pass
 
     @doc_inherit(SKCDecisionMakerABC._make_result)
     def _make_result(self, alternatives, values, extra):
-        return RankResult(
-            "FullMultiplicativeForm",
-            alternatives=alternatives,
-            values=values,
-            extra=extra,
-        )
+        pass
 
 
 # =============================================================================
@@ -256,42 +201,7 @@ class FullMultiplicativeForm(SKCDecisionMakerABC):
 
 def multimoora(matrix, objectives, weights):
     """Execute weighted product model without any validation."""
-    ratio_rank, ratio_score = ratio(matrix, objectives, weights)
-    refpoint_rank, refpoint_score, reference_point = refpoint(
-        matrix, objectives, weights
-    )
-    fmf_rank, fmf_score = fmf(matrix, objectives, weights)
-
-    rank_matrix = np.vstack([ratio_rank, refpoint_rank, fmf_rank]).T
-
-    alternatives = len(matrix)
-    score = np.zeros(alternatives)
-
-    # comparamos alternativa a alternativa y vemos cual domina a cual
-    # la mas dominante va primero, la menos dominante va ultima
-    for idx_a, idx_b in it.combinations(range(alternatives), 2):
-        # retrieve the two ranks
-        alt_a, alt_b = rank_matrix[[idx_a, idx_b]]
-
-        # calculate the dominance
-        dominance = rank.dominance(alt_a, alt_b, reverse=True)
-
-        # if is the same rank we don't increment any alternative
-        if dominance.eq == 0:
-            dom_idx = idx_a if dominance.aDb > dominance.bDa else idx_b
-            score[dom_idx] += 1
-
-    ranking = rank.rank_values(score, reverse=True)
-
-    return (
-        ranking,
-        score,
-        rank_matrix,
-        ratio_score,
-        refpoint_score,
-        fmf_score,
-        reference_point,
-    )
+    pass
 
 
 class MultiMOORA(SKCDecisionMakerABC):
@@ -319,31 +229,8 @@ class MultiMOORA(SKCDecisionMakerABC):
 
     @doc_inherit(SKCDecisionMakerABC._evaluate_data)
     def _evaluate_data(self, matrix, objectives, weights, **kwargs):
-        if np.any(matrix <= 0):
-            raise ValueError("MultiMOORA can't operate with values <= 0")
-        (
-            rank,
-            score,
-            rank_matrix,
-            ratio_score,
-            refpoint_score,
-            fmf_score,
-            reference_point,
-        ) = multimoora(matrix, objectives, weights)
-        return rank, {
-            "score": score,
-            "rank_matrix": rank_matrix,
-            "ratio_score": ratio_score,
-            "refpoint_score": refpoint_score,
-            "fmf_score": fmf_score,
-            "reference_point": reference_point,
-        }
+        pass
 
     @doc_inherit(SKCDecisionMakerABC._make_result)
     def _make_result(self, alternatives, values, extra):
-        return RankResult(
-            "MultiMOORA",
-            alternatives=alternatives,
-            values=values,
-            extra=extra,
-        )
+        pass

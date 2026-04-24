@@ -53,12 +53,6 @@ def doc_inherit(parent, warn_class=True):
     """
 
     def _wrapper(obj):
-        if isclass(obj) and warn_class:
-            warnings.warn(
-                f"{obj} is a class, check if the "
-                "documentation was inherited properly "
-            )
-        dec = _doc_inherit(parent, style="numpy")
-        return dec(obj)
+        pass
 
     return _wrapper

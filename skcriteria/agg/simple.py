@@ -32,12 +32,7 @@ with hidden():
 
 def wsm(matrix, weights):
     """Execute weighted sum model without any validation."""
-    # calculate ranking by inner prodcut
-
-    rank_mtx = np.inner(matrix, weights)
-    score = np.squeeze(rank_mtx)
-
-    return rank.rank_values(score, reverse=True), score
+    pass
 
 
 class WeightedSumModel(SKCDecisionMakerABC):
@@ -83,24 +78,11 @@ class WeightedSumModel(SKCDecisionMakerABC):
 
     @doc_inherit(SKCDecisionMakerABC._evaluate_data)
     def _evaluate_data(self, matrix, weights, objectives, **kwargs):
-        if Objective.MIN.value in objectives:
-            raise ValueError(
-                "WeightedSumModel can't operate with minimize objective"
-            )
-        if np.any(matrix < 0):
-            raise ValueError("WeightedSumModel can't operate with values < 0")
-
-        rank, score = wsm(matrix, weights)
-        return rank, {"score": score}
+        pass
 
     @doc_inherit(SKCDecisionMakerABC._make_result)
     def _make_result(self, alternatives, values, extra):
-        return RankResult(
-            "WeightedSumModel",
-            alternatives=alternatives,
-            values=values,
-            extra=extra,
-        )
+        pass
 
 
 # =============================================================================
@@ -110,15 +92,7 @@ class WeightedSumModel(SKCDecisionMakerABC):
 
 def wpm(matrix, weights):
     """Execute weighted product model without any validation."""
-    # instead of multiply we sum the logarithms
-    lmtx = np.log10(matrix)
-
-    # add the weights to the mtx
-    rank_mtx = np.multiply(lmtx, weights)
-
-    score = np.sum(rank_mtx, axis=1)
-
-    return rank.rank_values(score, reverse=True), score
+    pass
 
 
 class WeightedProductModel(SKCDecisionMakerABC):
@@ -173,23 +147,8 @@ class WeightedProductModel(SKCDecisionMakerABC):
 
     @doc_inherit(SKCDecisionMakerABC._evaluate_data)
     def _evaluate_data(self, matrix, weights, objectives, **kwargs):
-        if Objective.MIN.value in objectives:
-            raise ValueError(
-                "WeightedProductModel can't operate with minimize objective"
-            )
-        if np.any(matrix <= 0):
-            raise ValueError(
-                "WeightedProductModel can't operate with values <= 0"
-            )
-
-        rank, score = wpm(matrix, weights)
-        return rank, {"score": score}
+        pass
 
     @doc_inherit(SKCDecisionMakerABC._make_result)
     def _make_result(self, alternatives, values, extra):
-        return RankResult(
-            "WeightedProductModel",
-            alternatives=alternatives,
-            values=values,
-            extra=extra,
-        )
+        pass

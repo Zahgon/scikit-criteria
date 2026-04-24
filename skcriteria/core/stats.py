@@ -99,5 +99,4 @@ class DecisionMatrixStatsAccessor(AccessorABC):
             Exclude NA/null values when computing the result.
 
         """
-        df = self._dm._data_df
-        return (df - df.mean(axis=axis)).abs().mean(axis=axis, skipna=skipna)
+        pass

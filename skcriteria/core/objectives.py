@@ -105,10 +105,7 @@ class Objective(enum.Enum):
 
     def to_symbol(self):
         """Return the printable symbol representation of the objective."""
-        if self.value in Objective._MIN_ALIASES.value:
-            return Objective._MIN_STR.value
-        if self.value in Objective._MAX_ALIASES.value:
-            return Objective._MAX_STR.value
+        pass
 
     # DEPRECATED ==============================================================
 
@@ -118,9 +115,9 @@ class Objective(enum.Enum):
     )
     def construct_from_alias(cls, alias):
         """Return an objective instance based on some given alias."""
-        return cls.from_alias(alias)
+        pass
 
     @deprecated(reason="Use ``MAX/MIN.to_symbol()`` instead.", version="0.8")
     def to_string(self):
         """Return the printable representation of the objective."""
-        return self.to_symbol()
+        pass

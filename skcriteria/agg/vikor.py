@@ -47,23 +47,7 @@ def _scale(matrix, objectives):
         identical values across all alternatives, or there is identical
         group utility or individual regret across all alternatives.
     """
-    # matrix_scale_by_cenit_distance maps zenith to 1.
-    # We want the opposite so we invert objectives
-    objectives = np.asarray(objectives, dtype=float) * -1
-
-    with np.errstate(divide="warn"):
-        with warnings.catch_warnings(record=True) as w:
-            result = matrix_scale_by_cenit_distance(matrix, objectives)
-
-    if len(w) > 0:
-        warnings.warn(
-            "Some criteria (or distance) was equal in all alternatives, "
-            "so it was ignored. Inspect the Decision Matrix for criteria "
-            "with a single value, or the distances r_k, s_k in result.extra_ "
-            "to know which."
-        )
-
-    return np.nan_to_num(result)
+    pass
 
 
 class VIKOR(SKCDecisionMakerABC):
@@ -133,82 +117,18 @@ class VIKOR(SKCDecisionMakerABC):
     @property
     def v(self):
         """The strategy weight for VIKOR."""
-        return self._v
+        pass
 
     @property
     def use_compromise_set(self):
         """Whether to use the compromise set in ranking."""
-        return self._use_compromise_set
+        pass
 
     @doc_inherit(SKCDecisionMakerABC._make_result)
     def _make_result(self, alternatives, values, extra):
-        return RankResult(
-            method="VIKOR",
-            alternatives=alternatives,
-            values=values,
-            extra=extra,
-        )
+        pass
 
     @doc_inherit(SKCDecisionMakerABC._evaluate_data)
     def _evaluate_data(self, matrix, objectives, weights, **kwargs):
         # (a): Scale the matrix by distance to zenith
-        matrix_scaled = _scale(matrix, objectives) * weights
-
-        # (b): Compute Manhattan distance (S) and Chebyshev distance (R)
-        distances_matrix = np.column_stack(
-            (np.sum(matrix_scaled, axis=1), np.max(matrix_scaled, axis=1))
-        )
-        # Scaling to minimize distances
-        distances_matrix_scaled = _scale(distances_matrix, [-1, -1])
-
-        # (c): Compute Q: weighted sum of our distances with weights [v, 1-v]
-        q_k = np.dot(distances_matrix_scaled, [self.v, 1 - self.v])
-
-        # (d): Rank them
-        rank_q_k = rank.rank_values(q_k, reverse=False)
-
-        # (e): Check if solution is acceptable
-        chosen_qs = np.where(rank_q_k == 1)[0]  # Possibly many qs with rank 1
-
-        best_q_value = q_k[chosen_qs[0]]
-        dq = 1 / (len(matrix) - 1)
-        qs_with_acceptable_advantage = np.where(q_k - best_q_value < dq)[0]
-        has_acceptable_advantage = (
-            # chosen_qs always have acc. adv., therefore same len <=> same qs
-            len(qs_with_acceptable_advantage)
-            == len(chosen_qs)
-        )
-
-        # They must also be the best solution of one of the original distances
-        bests = np.any(distances_matrix_scaled == 0, axis=1).nonzero()[0]
-        has_acceptable_stability = set(chosen_qs).issubset(set(bests))
-
-        if has_acceptable_stability and has_acceptable_advantage:
-            # Our solution was good
-            compromise_set = chosen_qs
-        elif not has_acceptable_stability and has_acceptable_advantage:
-            # When unstable, top 2 ranks are chosen
-            compromise_set = np.where(rank_q_k <= 2)[0]
-        else:
-            # If all fails, include all that would have acceptable advantage
-            compromise_set = qs_with_acceptable_advantage
-
-        # Reorder ranking so alternatives in compromise set tie at rank 1
-        if self.use_compromise_set:
-            max_compromise_rank = np.max(rank_q_k[compromise_set])
-            rank_q_k = np.where(
-                rank_q_k <= max_compromise_rank,
-                1,
-                rank_q_k - max_compromise_rank + 1,
-            )
-
-        extra = {
-            "r_k": distances_matrix[:, 1],
-            "s_k": distances_matrix[:, 0],
-            "q_k": q_k,
-            "acceptable_advantage": bool(has_acceptable_advantage),
-            "acceptable_stability": bool(has_acceptable_stability),
-            "compromise_set": compromise_set,
-        }
-
-        return rank_q_k, extra
+        pass

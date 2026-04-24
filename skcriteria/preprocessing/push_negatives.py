@@ -112,15 +112,12 @@ class PushNegatives(SKCMatrixAndWeightTransformerABC):
     """
 
     def _push_negatives(self, arr):
-        if np.all(arr >= 0):
-            return arr
-        minvalue = np.min(arr)
-        return arr + np.abs(minvalue)
+        pass
 
     @doc_inherit(SKCMatrixAndWeightTransformerABC._transform_weights)
     def _transform_weights(self, weights):
-        return self._push_negatives(weights)
+        pass
 
     @doc_inherit(SKCMatrixAndWeightTransformerABC._transform_matrix)
     def _transform_matrix(self, matrix):
-        return self._push_negatives(matrix)
+        pass

@@ -51,7 +51,7 @@ def is_package(obj):
         True if the object is a package, False otherwise.
 
     """
-    return isinstance(obj, types.ModuleType) and hasattr(obj, "__path__")
+    pass
 
 
 # =============================================================================
@@ -114,7 +114,7 @@ class OnDemandImporter:
         dict
             Dictionary of the package's variables and modules.
         """
-        return vars(self.package)
+        pass
 
     @property
     def package_path(self):
@@ -126,7 +126,7 @@ class OnDemandImporter:
         list
             List of directories where the package's modules can be found.
         """
-        return self.package.__path__
+        pass
 
     def import_or_get_attribute(self, name):
         """Dynamically imports or retrieves a module as an attribute.
@@ -166,35 +166,7 @@ class OnDemandImporter:
         This implementation ensures compatibility with Jedi's behavior.
 
         """
-        # Name of the module to import
-        to_import_name = f"{self.package_name}.{name}"
-
-        # If the module is already in the context, return it
-        try:
-            mod_or_pkg = importlib.import_module(to_import_name)
-            # Add the module to the context
-            self.package_context[name] = mod_or_pkg
-
-            # If the imported module is a package, replace its __getattr__
-            # method
-            if is_package(mod_or_pkg):
-                ondemand_importer = OnDemandImporter(
-                    to_import_name, mod_or_pkg
-                )
-                mod_or_pkg.__getattr__ = (
-                    ondemand_importer.import_or_get_attribute
-                )
-                mod_or_pkg.__dir__ = ondemand_importer.list_available_modules
-        except ImportError:
-            try:
-                mod_or_pkg = self.package_context[name]
-            except KeyError:
-                # If the module is not in the context, raise an error
-                raise AttributeError(
-                    f"Module '{self.package_name}' has no attribute '{name}'"
-                )
-
-        return mod_or_pkg
+        pass
 
     def list_available_modules(self):
         """List all available modules in the package.
@@ -208,11 +180,7 @@ class OnDemandImporter:
             Sorted list of all available module names in the package.
 
         """
-        available_modules = set(self.package_context)
-        available_modules.update(
-            name for _, name, _ in pkgutil.iter_modules(self.package_path)
-        )
-        return sorted(available_modules)
+        pass
 
 
 def mk_ondemand_importer_for(package_name):

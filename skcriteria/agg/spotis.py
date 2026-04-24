@@ -31,16 +31,7 @@ with hidden():
 
 def spotis(matrix, weights, bounds, isp):
     """Execute SPOTIS method."""
-    min_bounds = bounds[:, 0]
-    max_bounds = bounds[:, 1]
-
-    # Calculate alternatives distances to ISP
-    normalized_distance = np.abs((matrix - isp) / (max_bounds - min_bounds))
-
-    # Scores by weighted sum
-    scores = np.sum(normalized_distance * weights, axis=1)
-
-    return rank.rank_values(scores), {"score": scores}
+    pass
 
 
 class SPOTIS(SKCDecisionMakerABC):
@@ -62,12 +53,7 @@ class SPOTIS(SKCDecisionMakerABC):
 
     @doc_inherit(SKCDecisionMakerABC._evaluate_data)
     def _evaluate_data(self, matrix, weights, bounds, isp, **kwargs):
-        extra = {"bounds": bounds, "isp": isp}
-
-        rank, method_extra = spotis(matrix, weights, bounds, isp)
-        extra.update(method_extra)
-
-        return rank, extra
+        pass
 
     def evaluate(self, dm, *, bounds=None, isp=None):
         """Validate the decision matrix and calculate a ranking.
@@ -98,72 +84,23 @@ class SPOTIS(SKCDecisionMakerABC):
             Ranking.
 
         """
-        numpy_matrix = dm.matrix.to_numpy()
-        if bounds is None:
-            bounds = self._bounds_from_matrix(numpy_matrix)
-        else:
-            bounds = np.asarray(bounds)
-            self._validate_bounds(bounds, numpy_matrix)
-
-        if isp is None:
-            isp = self._isp_from_bounds(bounds, dm.iobjectives.to_numpy())
-        else:
-            isp = np.asarray(isp)
-            self._validate_isp(isp, bounds)
-
-        return self._evaluate_dm(dm, bounds=bounds, isp=isp)
+        pass
 
     @doc_inherit(SKCDecisionMakerABC._make_result)
     def _make_result(self, alternatives, values, extra):
-        return RankResult(
-            "SPOTIS",
-            alternatives=alternatives,
-            values=values,
-            extra=extra,
-        )
+        pass
 
     def _bounds_from_matrix(self, matrix):
         """Calculate the bounds of the problem from the matrix."""
-        min_bounds = np.min(matrix, axis=0).reshape(-1, 1)
-        max_bounds = np.max(matrix, axis=0).reshape(-1, 1)
-        return np.hstack((min_bounds, max_bounds))
+        pass
 
     def _isp_from_bounds(self, bounds, objectives):
         """Calculate the reference or nominal Ideal Solution Point (ISP) \
         from the bounds and objectives."""
-        row_indexs = np.arange(bounds.shape[0])
-        col_indexs = [
-            0 if obj == Objective.MIN.value else 1 for obj in objectives
-        ]
-        isp = bounds[row_indexs, col_indexs]
-
-        return isp
+        pass
 
     def _validate_bounds(self, bounds, matrix):
-        if bounds.shape != (matrix.shape[1], 2):
-            raise ValueError(
-                f"Invalid shape for bounds. It must be (n_criteria, 2). \
-                Got: {bounds.shape}."
-            )
-
-        min_bounds, max_bounds = bounds[:, 0], bounds[:, 1]
-
-        within_bounds = (matrix >= min_bounds) & (matrix <= max_bounds)
-        if not np.all(within_bounds):
-            raise ValueError(
-                "The matrix values must be within the provided bounds."
-            )
+        pass
 
     def _validate_isp(self, isp, bounds):
-        if isp.shape[0] != bounds.shape[0]:
-            raise ValueError(
-                f"Invalid shape for Ideal Solution Point (ISP). It must \
-                have the same number of criteria as the bounds. \
-                Got: {isp.shape}."
-            )
-
-        min_bounds, max_bounds = bounds[:, 0], bounds[:, 1]
-        if not np.all(isp >= min_bounds) or not np.all(isp <= max_bounds):
-            raise ValueError(
-                "The isp values must be within the provided bounds."
-            )
+        pass

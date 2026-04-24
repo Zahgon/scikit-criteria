@@ -32,20 +32,7 @@ with hidden():
 
 def waspas(matrix, weights, lambda_value):
     """Execute WASPAS without any validation."""
-    _, wsm_scores = wsm(matrix, weights)
-
-    _, log10_wpm_scores = wpm(matrix, weights)
-    wpm_scores = np.power(10, log10_wpm_scores)
-
-    score = lambda_value * wsm_scores + (1 - lambda_value) * wpm_scores
-    ranking = rank.rank_values(score, reverse=True)
-
-    return (
-        ranking,
-        wsm_scores,
-        log10_wpm_scores,
-        score,
-    )
+    pass
 
 
 class WASPAS(SKCDecisionMakerABC):
@@ -102,29 +89,12 @@ class WASPAS(SKCDecisionMakerABC):
     @property
     def lambda_value(self):
         """Aggregation parameter in [0, 1] that balances WSM and WPM."""
-        return self._lambda_value
+        pass
 
     @doc_inherit(SKCDecisionMakerABC._evaluate_data)
     def _evaluate_data(self, matrix, weights, objectives, **kwargs):
-        if Objective.MIN in objectives:
-            raise ValueError("WASPAS can't operate with minimize objective")
-        if np.any(matrix <= 0):
-            raise ValueError("WASPAS can't operate with values <= 0")
-
-        (rank, wsm_scores, log10_wpm_scores, score) = waspas(
-            matrix, weights, self.lambda_value
-        )
-        return rank, {
-            "wsm_scores": wsm_scores,
-            "log10_wpm_scores": log10_wpm_scores,
-            "score": score,
-        }
+        pass
 
     @doc_inherit(SKCDecisionMakerABC._make_result)
     def _make_result(self, alternatives, values, extra):
-        return RankResult(
-            "WASPAS",
-            alternatives=alternatives,
-            values=values,
-            extra=extra,
-        )
+        pass

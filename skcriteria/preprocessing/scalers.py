@@ -52,13 +52,7 @@ def _run_sklearn_scaler(mtx_or_weights, scaler):
     It also ensures that the output has the same input dimensions.
 
     """
-    ndims = np.ndim(mtx_or_weights)
-    if ndims == 1:  # is a weights
-        mtx_or_weights = mtx_or_weights.reshape(len(mtx_or_weights), 1)
-    result = scaler.fit_transform(mtx_or_weights)
-    if ndims == 1:
-        result = result.flatten()
-    return result
+    pass
 
 
 # =============================================================================
@@ -99,28 +93,23 @@ class StandarScaler(SKCMatrixAndWeightTransformerABC):
     @property
     def with_mean(self):
         """True if the features will be center before scaling."""
-        return self._with_mean
+        pass
 
     @property
     def with_std(self):
         """True if the features will be scaled to the unit variance."""
-        return self._with_std
+        pass
 
     def _get_scaler(self):
-        return _sklpreproc.StandardScaler(
-            with_mean=self.with_mean,
-            with_std=self.with_std,
-        )
+        pass
 
     @doc_inherit(SKCMatrixAndWeightTransformerABC._transform_weights)
     def _transform_weights(self, weights):
-        scaler = self._get_scaler()
-        return _run_sklearn_scaler(weights, scaler)
+        pass
 
     @doc_inherit(SKCMatrixAndWeightTransformerABC._transform_matrix)
     def _transform_matrix(self, matrix):
-        scaler = self._get_scaler()
-        return _run_sklearn_scaler(matrix, scaler)
+        pass
 
 
 # =============================================================================
@@ -170,28 +159,23 @@ class MinMaxScaler(SKCMatrixAndWeightTransformerABC):
     def clip(self):
         """True if the transformed values will be clipped to held-out the \
         value provided `criteria_range`."""
-        return self._clip
+        pass
 
     @property
     def criteria_range(self):
         """Range of transformed data."""
-        return (self._cr_min, self._cr_max)
+        pass
 
     def _get_scaler(self):
-        return _sklpreproc.MinMaxScaler(
-            clip=self.clip,
-            feature_range=self.criteria_range,
-        )
+        pass
 
     @doc_inherit(SKCMatrixAndWeightTransformerABC._transform_weights)
     def _transform_weights(self, weights):
-        scaler = self._get_scaler()
-        return _run_sklearn_scaler(weights, scaler)
+        pass
 
     @doc_inherit(SKCMatrixAndWeightTransformerABC._transform_matrix)
     def _transform_matrix(self, matrix):
-        scaler = self._get_scaler()
-        return _run_sklearn_scaler(matrix, scaler)
+        pass
 
 
 # =============================================================================
@@ -218,13 +202,11 @@ class MaxAbsScaler(SKCMatrixAndWeightTransformerABC):
 
     @doc_inherit(SKCMatrixAndWeightTransformerABC._transform_weights)
     def _transform_weights(self, weights):
-        scaler = _sklpreproc.MaxAbsScaler()
-        return _run_sklearn_scaler(weights, scaler)
+        pass
 
     @doc_inherit(SKCMatrixAndWeightTransformerABC._transform_matrix)
     def _transform_matrix(self, matrix):
-        scaler = _sklpreproc.MaxAbsScaler()
-        return _run_sklearn_scaler(matrix, scaler)
+        pass
 
 
 @deprecated(
@@ -292,9 +274,7 @@ def scale_by_vector(arr, axis=None):
                [ 0.60000002,  0.80000001]])
 
     """
-    arr = np.asarray(arr, dtype=float)
-    frob = linalg.norm(arr, None, axis=axis)
-    return arr / frob
+    pass
 
 
 class VectorScaler(SKCMatrixAndWeightTransformerABC):
@@ -316,11 +296,11 @@ class VectorScaler(SKCMatrixAndWeightTransformerABC):
 
     @doc_inherit(SKCMatrixAndWeightTransformerABC._transform_weights)
     def _transform_weights(self, weights):
-        return scale_by_vector(weights, axis=None)
+        pass
 
     @doc_inherit(SKCMatrixAndWeightTransformerABC._transform_matrix)
     def _transform_matrix(self, matrix):
-        return scale_by_vector(matrix, axis=0)
+        pass
 
 
 # =============================================================================
@@ -391,11 +371,11 @@ class SumScaler(SKCMatrixAndWeightTransformerABC):
 
     @doc_inherit(SKCMatrixAndWeightTransformerABC._transform_weights)
     def _transform_weights(self, weights):
-        return scale_by_sum(weights, axis=None)
+        pass
 
     @doc_inherit(SKCMatrixAndWeightTransformerABC._transform_matrix)
     def _transform_matrix(self, matrix):
-        return scale_by_sum(matrix, axis=0)
+        pass
 
 
 # =============================================================================
@@ -464,11 +444,4 @@ class CenitDistanceMatrixScaler(SKCTransformerABC):
 
     @doc_inherit(SKCTransformerABC._transform_data)
     def _transform_data(self, matrix, objectives, **kwargs):
-        distance_mtx = matrix_scale_by_cenit_distance(matrix, objectives)
-
-        dtypes = np.full(np.shape(objectives), float)
-
-        kwargs.update(
-            matrix=distance_mtx, objectives=objectives, dtypes=dtypes
-        )
-        return kwargs
+        pass

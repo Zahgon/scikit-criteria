@@ -100,33 +100,13 @@ class RanksComparator(Sequence, DiffEqualityMixin):
 
     # INTERNALS ===============================================================
     def _validate_ranks(self):
-        ranks = self._ranks
-
-        used_names = set()
-        first_alternatives = set(ranks[0][1].alternatives)
-        for name, part in ranks:
-            if not isinstance(name, str):
-                raise ValueError("'name' must be instance of str")
-
-            if not isinstance(part, RankResult):
-                raise TypeError("ranks must be instances of 'madm.RankResult'")
-
-            if name in used_names:
-                raise ValueError(f"Duplicated name {name!r}")
-            used_names.add(name)
-
-            diff = first_alternatives.symmetric_difference(part.alternatives)
-            if diff:
-                miss_str = ", ".join(diff)
-                raise ValueError(
-                    f"Some ranks miss the alternative/s: {miss_str!r}"
-                )
+        pass
 
     # PROPERTIES ==============================================================
     @property
     def ranks(self):
         """List of ranks in the comparator."""
-        return list(self._ranks)
+        pass
 
     @property
     def named_ranks(self):
@@ -136,7 +116,7 @@ class RanksComparator(Sequence, DiffEqualityMixin):
         Keys are ranks names and values are rannks parameters.
 
         """
-        return Bunch("ranks", dict(self.ranks))
+        pass
 
     @property
     def extra_(self):
@@ -147,7 +127,7 @@ class RanksComparator(Sequence, DiffEqualityMixin):
         ``e_`` is an alias for this property.
 
         """
-        return self._extra
+        pass
 
     e_ = extra_  # shortcut to extra_
 
@@ -158,21 +138,7 @@ class RanksComparator(Sequence, DiffEqualityMixin):
         self, other, rtol=1e-05, atol=1e-08, equal_nan=True, check_dtypes=False
     ):
         def rank_allclose(ranks_a, ranks_b):
-            if len(ranks_a) != len(ranks_b):
-                return False
-            for (ra_name, ra), (rb_name, rb) in zip(ranks_a, ranks_b):
-                if ra_name != rb_name:
-                    return False
-                radiff = ra.diff(
-                    rb,
-                    rtol=rtol,
-                    atol=atol,
-                    equal_nan=equal_nan,
-                    check_dtypes=check_dtypes,
-                )
-                if radiff.has_differences:
-                    return False
-            return True
+            pass
 
         members = {"ranks": rank_allclose}
         the_diff = diff(self, other, **members)
@@ -299,7 +265,7 @@ class RanksComparator(Sequence, DiffEqualityMixin):
             A DataFrame with the covariance between rankings.
 
         """
-        return self.to_dataframe(untied=untied).cov(**kwargs)
+        pass
 
     def r2_score(self, *, untied=False, **kwargs):
         """Compute pairwise coefficient of determination regression score \
@@ -328,26 +294,7 @@ class RanksComparator(Sequence, DiffEqualityMixin):
             A DataFrame with the coefficient of determination between rankings.
 
         """
-        df = self.to_dataframe(untied=untied)
-        # here we are going to create a dict of dict
-        rows = defaultdict(dict)
-
-        # combine the methods pairwise
-        for r0, r1 in it.combinations(df.columns, 2):
-            r2_score = _skl_metrics.r2_score(df[r0], df[r1], **kwargs)
-
-            # add the metrics in both directions
-            rows[r0][r1] = r2_score
-            rows[r1][r0] = r2_score
-
-        # create the dataframe and change the nan for 1 (perfect R2)
-        r2_df = pd.DataFrame.from_dict(rows).fillna(1)
-        r2_df = r2_df[df.columns].loc[df.columns]
-
-        r2_df.index.name = "Method"
-        r2_df.columns.name = "Method"
-
-        return r2_df
+        pass
 
     def distance(self, *, untied=False, metric="hamming", **kwargs):
         """Compute pairwise distance between rankings.
@@ -420,10 +367,7 @@ class RanksComparator(Sequence, DiffEqualityMixin):
         key was not found and the default value was used.
 
         """
-        return {
-            rank_name: rank.extra_.get(key, default)
-            for rank_name, rank in self._ranks
-        }
+        pass
 
     eget = extra_get  # shortcut
 
@@ -493,17 +437,7 @@ class RanksComparatorPlotter(AccessorABC):
         matplotlib.axes.Axes or numpy.ndarray of them
 
         """
-        df = self._ranks_cmp.to_dataframe(untied=untied)
-
-        ax = sns.lineplot(data=df.T, estimator=None, sort=False, **kwargs)
-
-        grid_kws = {} if grid_kws is None else grid_kws
-        grid_kws.setdefault("alpha", 0.3)
-        ax.grid(**grid_kws)
-
-        ax.set_ylabel(RANKS_LABELS[untied])
-
-        return ax
+        pass
 
     def reg(
         self,
@@ -547,49 +481,7 @@ class RanksComparatorPlotter(AccessorABC):
         matplotlib.axes.Axes or numpy.ndarray of them
 
         """
-        df = self._ranks_cmp.to_dataframe(untied=untied)
-
-        # Just to ensure that no manual color reaches regplot
-        if "color" in kwargs:
-            cls_name = type(self).__qualname__
-            raise TypeError(
-                f"{cls_name}.reg() got an unexpected keyword argument 'color'"
-            )
-
-        # if there is a custom axis, we take it out
-        ax = kwargs.pop("ax", None)
-
-        # r2
-        if legend and r2:
-            r2_kws = {} if r2_kws is None else r2_kws
-            r2_df = self._ranks_cmp.r2_score(untied=untied, **r2_kws)
-
-        # we create the infinite cycle of colors for the palette,
-        # so we take out as we need
-        colors = it.cycle(sns.color_palette(palette=palette))
-
-        # pairwise ranks iteration
-        for x, y in it.combinations(df.columns, 2):
-            color = next(colors)
-
-            # The r2 correlation index
-            r2_label = ""
-            if legend and r2:
-                r2_score = format(r2_df[x][y], r2_fmt)
-                r2_label = f" - $R^2={r2_score}$"
-
-            label = "x={x}, y={y}{r2}".format(x=x, y=y, r2=r2_label)
-            ax = sns.regplot(
-                x=x, y=y, data=df, ax=ax, label=label, color=color, **kwargs
-            )
-
-        ranks_label = RANKS_LABELS[untied]
-        ax.set(xlabel=f"'x' {ranks_label}", ylabel=f"'y' {ranks_label}")
-
-        if legend:
-            ax.legend()
-
-        return ax
+        pass
 
     # SEABORN BASED ===========================================================
     # Thin wrapper around seaborn plots
@@ -671,12 +563,7 @@ class RanksComparatorPlotter(AccessorABC):
         matplotlib.axes.Axes or numpy.ndarray of them
 
         """
-        cov_kws = {} if cov_kws is None else cov_kws
-        cov = self._ranks_cmp.cov(untied=untied, **cov_kws)
-
-        kwargs.setdefault("annot", True)
-        kwargs.setdefault("cbar_kws", {"label": "Covariance"})
-        return sns.heatmap(data=cov, **kwargs)
+        pass
 
     def r2_score(self, untied=False, r2_kws=None, **kwargs):
         """Plot the pairwise coefficient of determination regression score \
@@ -701,12 +588,7 @@ class RanksComparatorPlotter(AccessorABC):
         matplotlib.axes.Axes or numpy.ndarray of them
 
         """
-        r2_kws = {} if r2_kws is None else r2_kws
-        r2 = self._ranks_cmp.r2_score(untied=untied, **r2_kws)
-
-        kwargs.setdefault("annot", True)
-        kwargs.setdefault("cbar_kws", {"label": "$R^2$"})
-        return sns.heatmap(data=r2, **kwargs)
+        pass
 
     def distance(
         self, *, untied=False, metric="hamming", distance_kws=None, **kwargs
@@ -774,16 +656,7 @@ class RanksComparatorPlotter(AccessorABC):
         matplotlib.axes.Axes or numpy.ndarray of them
 
         """
-        df = self._ranks_cmp.to_dataframe(untied=untied)
-        ax = sns.boxplot(data=df.T, **kwargs)
-
-        ranks_label = RANKS_LABELS[untied]
-        if kwargs.get("orient") in (None, "v"):
-            ax.set_ylabel(ranks_label)
-        else:
-            ax.set_xlabel(ranks_label)
-
-        return ax
+        pass
 
     # DATAFRAME BASED  ========================================================
     # Thin wrapper around pandas.DataFrame.plot
@@ -808,11 +681,7 @@ class RanksComparatorPlotter(AccessorABC):
         matplotlib.axes.Axes or numpy.ndarray of them
 
         """
-        df = self._ranks_cmp.to_dataframe(untied=untied)
-        kwargs["ax"] = kwargs.get("ax") or plt.gca()
-        ax = df.plot.bar(**kwargs)
-        ax.set_ylabel(RANKS_LABELS[untied])
-        return ax
+        pass
 
     def barh(self, *, untied=False, **kwargs):
         """Draw plot that presents ranking of alternatives by method with \
@@ -834,11 +703,7 @@ class RanksComparatorPlotter(AccessorABC):
         matplotlib.axes.Axes or numpy.ndarray of them
 
         """
-        df = self._ranks_cmp.to_dataframe(untied=untied)
-        kwargs["ax"] = kwargs.get("ax") or plt.gca()
-        ax = df.plot.barh(**kwargs)
-        ax.set_xlabel(RANKS_LABELS[untied])
-        return ax
+        pass
 
 
 # =============================================================================

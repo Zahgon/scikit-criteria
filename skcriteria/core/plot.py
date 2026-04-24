@@ -62,23 +62,17 @@ class DecisionMatrixPlotter(AccessorABC):
     # This method are used "a lot" inside all the different plots, so we can
     # save some lines of code
     def _get_criteria_labels(self, **kwargs):
-        kwargs.setdefault("fmt", "{criteria} {objective}")
-        labels = self._dm._get_cow_headers(**kwargs)
-        return pd.Series(labels, name="Criteria")
+        pass
 
     @property
     def _ddf(self):
         # proxy to access the dataframe with the data
-        ddf = self._dm.matrix
-        ddf.columns = self._get_criteria_labels()
-        return ddf
+        pass
 
     @property
     def _wdf(self):
         # proxy to access the dataframe with the weights
-        wdf = self._dm.weights.to_frame()
-        wdf.index = self._get_criteria_labels()
-        return wdf
+        pass
 
     # HEATMAP =================================================================
 
@@ -118,17 +112,7 @@ class DecisionMatrixPlotter(AccessorABC):
         matplotlib.axes.Axes or numpy.ndarray of them
 
         """
-        kwargs.setdefault("annot", True)
-        ax = self._heatmap(self._wdf.T, **kwargs)
-        if "ax" not in kwargs:
-            # if the ax is provided by the user we assume that the figure
-            # is already with the expected size. If it's not, we resize the
-            # height to 1/5 of the original size.
-            fig = ax.get_figure()
-            size = fig.get_size_inches() / [1, 5]
-            fig.set_size_inches(size)
-
-        return ax
+        pass
 
     # BAR =====================================================================
 
@@ -152,8 +136,7 @@ class DecisionMatrixPlotter(AccessorABC):
         matplotlib.axes.Axes or numpy.ndarray of them
 
         """
-        ax = self._ddf.plot.bar(**kwargs)
-        return ax
+        pass
 
     def wbar(self, **kwargs):
         """Weights vertical bar plot.
@@ -175,8 +158,7 @@ class DecisionMatrixPlotter(AccessorABC):
         matplotlib.axes.Axes or numpy.ndarray of them
 
         """
-        ax = self._wdf.T.plot.bar(**kwargs)
-        return ax
+        pass
 
     # BARH ====================================================================
 
@@ -200,8 +182,7 @@ class DecisionMatrixPlotter(AccessorABC):
         matplotlib.axes.Axes or numpy.ndarray of them
 
         """
-        ax = self._ddf.plot.barh(**kwargs)
-        return ax
+        pass
 
     def wbarh(self, **kwargs):
         """Weights horizontal bar plot.
@@ -223,8 +204,7 @@ class DecisionMatrixPlotter(AccessorABC):
         matplotlib.axes.Axes or numpy.ndarray of them
 
         """
-        ax = self._wdf.T.plot.barh(**kwargs)
-        return ax
+        pass
 
     # HIST ====================================================================
 
@@ -246,8 +226,7 @@ class DecisionMatrixPlotter(AccessorABC):
         matplotlib.axes.Axes or numpy.ndarray of them
 
         """
-        ax = sns.histplot(self._ddf, **kwargs)
-        return ax
+        pass
 
     def whist(self, **kwargs):
         """Draw one histogram of the weights.
@@ -267,8 +246,7 @@ class DecisionMatrixPlotter(AccessorABC):
         matplotlib.axes.Axes or numpy.ndarray of them
 
         """
-        ax = sns.histplot(self._wdf.T, **kwargs)
-        return ax
+        pass
 
     # BOX =====================================================================
 
@@ -292,8 +270,7 @@ class DecisionMatrixPlotter(AccessorABC):
         matplotlib.axes.Axes or numpy.ndarray of them
 
         """
-        ax = sns.boxplot(data=self._ddf, **kwargs)
-        return ax
+        pass
 
     def wbox(self, **kwargs):
         """Make a box plot of the weights.
@@ -315,8 +292,7 @@ class DecisionMatrixPlotter(AccessorABC):
         matplotlib.axes.Axes or numpy.ndarray of them
 
         """
-        ax = sns.boxplot(data=self._wdf, **kwargs)
-        return ax
+        pass
 
     # KDE =====================================================================
 
@@ -342,8 +318,7 @@ class DecisionMatrixPlotter(AccessorABC):
         matplotlib.axes.Axes or numpy.ndarray of them
 
         """
-        ax = sns.kdeplot(data=self._ddf, **kwargs)
-        return ax
+        pass
 
     def wkde(self, **kwargs):
         """Weights kernel density plot using Gaussian kernels.
@@ -367,8 +342,7 @@ class DecisionMatrixPlotter(AccessorABC):
         matplotlib.axes.Axes or numpy.ndarray of them
 
         """
-        ax = sns.kdeplot(data=self._wdf, **kwargs)
-        return ax
+        pass
 
     # OGIVE ===================================================================
 
@@ -397,8 +371,7 @@ class DecisionMatrixPlotter(AccessorABC):
         matplotlib.axes.Axes or numpy.ndarray of them
 
         """
-        ax = sns.ecdfplot(data=self._ddf, **kwargs)
-        return ax
+        pass
 
     def wogive(self, **kwargs):
         """Weights empirical cumulative distribution plot.
@@ -425,8 +398,7 @@ class DecisionMatrixPlotter(AccessorABC):
         matplotlib.axes.Axes or numpy.ndarray of them
 
         """
-        ax = sns.ecdfplot(data=self._wdf, **kwargs)
-        return ax
+        pass
 
     # AREA ====================================================================
 
@@ -448,8 +420,7 @@ class DecisionMatrixPlotter(AccessorABC):
             Area plot, or array of area plots if subplots is True.
 
         """
-        ax = self._ddf.plot.area(**kwargs)
-        return ax
+        pass
 
     # DOMINANCE ===============================================================
 
@@ -559,69 +530,4 @@ class DecisionMatrixPlotter(AccessorABC):
         :cite:p:`enwiki:1110412520`
 
         """
-        # cut the dmatrix to only the necesary criteria
-        sdm = self._dm[[x, y]]
-
-        # extract the matrix
-        df = sdm.matrix
-
-        # draw the scatterplot ================================================
-        scatter_kws = {} if scatter_kws is None else scatter_kws
-        scatter_kws.setdefault("ax", ax)
-        scatter_kws.setdefault("legend", legend)
-        ax = sns.scatterplot(x=x, y=y, data=df, hue=df.index, **scatter_kws)
-
-        # draw the frontier ===================================================
-        # Get the non dominated alternatives.
-        # This alternatives create the frontier
-        non_dominated = df[
-            ~sdm.dominance.dominated(strict=strict)
-        ].sort_values([x, y])
-
-        # if we only have one alternative in the frontier but we have more
-        # alternatives we draw a limit around all the dominated one.
-        if len(non_dominated) == 1 and len(sdm.alternatives) > 1:
-            non_dominated = pd.concat([non_dominated] * 3, ignore_index=True)
-
-            # esto cambia si x o y son a minimizar
-            obj_x, obj_y = sdm.objectives
-
-            non_dominated.iloc[0, 0] = (
-                df[x].min() if obj_x is Objective.MAX else df[x].max()
-            )
-            non_dominated.iloc[2, 1] = (
-                df[y].min() if obj_y is Objective.MAX else df[y].max()
-            )
-
-        # line style and frontier label
-        frontier_ls, frontier_lb = (
-            ("-", "Strict frontier") if strict else ("--", "Frontier")
-        )
-
-        # draw the line plot
-        line_kws = {} if line_kws is None else line_kws
-        line_kws.setdefault("alpha", 0.5)
-        line_kws.setdefault("linestyle", frontier_ls)
-        line_kws.setdefault("label", frontier_lb)
-        line_kws.setdefault("legend", legend)
-
-        sns.lineplot(
-            x=x,
-            y=y,
-            data=non_dominated,
-            estimator=None,
-            sort=False,
-            ax=ax,
-            **line_kws,
-        )
-
-        # Set the labels
-        xlabel, ylabel = self._get_criteria_labels(only=[x, y])
-        ax.set_xlabel(xlabel)
-        ax.set_ylabel(ylabel)
-
-        if legend:
-            handles, labels = ax.get_legend_handles_labels()
-            ax.legend(handles, labels, title="Alternatives")
-
-        return ax
+        pass

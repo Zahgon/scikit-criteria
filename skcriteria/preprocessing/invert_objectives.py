@@ -63,25 +63,7 @@ class SKCObjectivesInverterABC(SKCTransformerABC):
     @doc_inherit(SKCTransformerABC._transform_data)
     def _transform_data(self, matrix, objectives, dtypes, **kwargs):
         # check where we need to transform
-        minimize_mask = np.equal(objectives, Objective.MIN.value)
-
-        # execute the transformation
-        inv_mtx = self._invert(matrix, minimize_mask)
-
-        # new objective array
-        inv_objectives = np.full(
-            len(objectives), Objective.MAX.value, dtype=int
-        )
-
-        # we are trying to preserve the original dtype as much as possible
-        # only the changed columns are changed
-        columns_changes = np.any(inv_mtx != matrix, axis=0)
-        inv_dtypes = np.where(columns_changes, inv_mtx.dtype, dtypes)
-
-        kwargs.update(
-            matrix=inv_mtx, objectives=inv_objectives, dtypes=inv_dtypes
-        )
-        return kwargs
+        pass
 
 
 # =============================================================================
@@ -99,12 +81,7 @@ class NegateMinimize(SKCObjectivesInverterABC):
 
     @doc_inherit(SKCObjectivesInverterABC._invert)
     def _invert(self, matrix, minimize_mask):
-        inv_mtx = np.array(matrix, dtype=float)
-
-        inverted_values = -inv_mtx[:, minimize_mask]
-        inv_mtx[:, minimize_mask] = inverted_values
-
-        return inv_mtx
+        pass
 
 
 # =============================================================================
@@ -127,12 +104,7 @@ class InvertMinimize(SKCObjectivesInverterABC):
 
     @doc_inherit(SKCObjectivesInverterABC._invert)
     def _invert(self, matrix, minimize_mask):
-        inv_mtx = np.array(matrix, dtype=float)
-
-        inverted_values = 1.0 / inv_mtx[:, minimize_mask]
-        inv_mtx[:, minimize_mask] = inverted_values
-
-        return inv_mtx
+        pass
 
 
 # =============================================================================
@@ -226,39 +198,16 @@ class MinMaxInverter(SKCObjectivesInverterABC):
     @property
     def constant_criteria_kws(self):
         """Get the constant criteria keyword arguments."""
-        return self._constant_criteria_kws
+        pass
 
     @doc_inherit(SKCObjectivesInverterABC._invert)
     def _invert(self, matrix, minimize_mask):
         """Apply min-max normalization that inverts minimization criteria."""
-
-        cost = np.asarray(minimize_mask, dtype=bool)
-        benefit = ~cost
-
-        inverted_matrix = np.empty_like(matrix, dtype=float)
-
-        maxs = np.max(matrix, axis=0)
-        mins = np.min(matrix, axis=0)
-
-        inverted_matrix[:, cost] = (matrix[:, cost] - maxs[cost]) / (
-            mins[cost] - maxs[cost]
-        )
-        inverted_matrix[:, benefit] = (matrix[:, benefit] - mins[benefit]) / (
-            maxs[benefit] - mins[benefit]
-        )
-
-        return np.nan_to_num(inverted_matrix, nan=0.0)
+        pass
 
     @doc_inherit(SKCObjectivesInverterABC.transform)
     def transform(self, dm):
-        constans = dm.constant_criteria(**self.constant_criteria_kws)
-        if np.any(constans):
-            warnings.warn(
-                "Some criteria are constant and will be transformed to 0",
-                UserWarning,
-            )
-
-        return self._transform_dm(dm)
+        pass
 
 
 # =============================================================================
@@ -291,24 +240,4 @@ class BenefitCostInverter(SKCObjectivesInverterABC):
 
     @doc_inherit(SKCObjectivesInverterABC._invert)
     def _invert(self, matrix, minimize_mask):
-        if np.any(matrix < 0):
-            raise ValueError("Inverter can not operate with negative values")
-
-        inv_mtx = np.zeros_like(matrix, dtype=float)
-
-        # Benefit Criteria
-        maximize_mask = ~minimize_mask
-        max_columns = matrix[:, maximize_mask]
-        max_values = np.max(max_columns, axis=0)
-        # Avoid division by zero
-        checked_max_values = np.where(max_values != 0, max_values, 1e-5)
-        inv_mtx[:, maximize_mask] = max_columns / checked_max_values
-
-        # Cost Criteria
-        min_columns = matrix[:, minimize_mask]
-        min_values = np.min(min_columns, axis=0)
-        # Avoid division by zero
-        checked_min_columns = np.where(min_columns != 0, min_columns, 1e-5)
-        inv_mtx[:, minimize_mask] = min_values / checked_min_columns
-
-        return inv_mtx
+        pass

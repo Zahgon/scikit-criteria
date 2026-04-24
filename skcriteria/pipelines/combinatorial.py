@@ -28,26 +28,7 @@ from ..utils import Bunch, unique_names
 
 
 def _make_all_combinations_pipelines(steps):
-    names, steps_groups = [], []
-    for name, step_group in steps:
-        if not isinstance(step_group, list):
-            step_group = [step_group]
-        names.append(name)
-        steps_groups.append(step_group)
-
-    steps_combs = itertools.product(*steps_groups)
-
-    pipelines_names, pipelines = [], []
-    for comb in steps_combs:
-        pipeline_name = "_".join([step.get_method_name() for step in comb])
-        pipeline_steps = list(zip(names, comb))
-
-        pipeline = SKCPipeline(steps=pipeline_steps)
-
-        pipelines_names.append(pipeline_name)
-        pipelines.append(pipeline)
-
-    return unique_names(names=pipelines_names, elements=pipelines)
+    pass
 
 
 # =============================================================================
@@ -108,12 +89,12 @@ class SKCCombinatorialPipeline(SKCMethodABC):
     @property
     def steps(self):
         """The raw steps provided during initialization."""
-        return list(self._steps)
+        pass
 
     @property
     def named_steps(self):
         """The raw steps provided during initialization as a dict-like."""
-        return Bunch("steps", dict(self.steps))
+        pass
 
     @property
     def pipelines(self):
@@ -123,7 +104,7 @@ class SKCCombinatorialPipeline(SKCMethodABC):
     @property
     def named_pipelines(self):
         """A dict-like of all generated pipelines."""
-        return Bunch("pipelines", dict(self.pipelines))
+        pass
 
     def __len__(self):
         """Return the length of the Pipeline (the sum of all pipelines)."""
@@ -165,10 +146,7 @@ class SKCCombinatorialPipeline(SKCMethodABC):
             pipeline.
 
         """
-        dmts = []
-        for pipeline_name, pipeline in self._pipelines:
-            dmts.append((pipeline_name, pipeline.transform(dm)))
-        return Bunch("transformed_dm", dict(dmts))
+        pass
 
     def evaluate(self, dm):
         """Evaluates all generated pipelines with the given DecisionMatrix.
@@ -185,11 +163,7 @@ class SKCCombinatorialPipeline(SKCMethodABC):
             each generated pipeline.
 
         """
-        ranks = []
-        for pipeline_name, pipeline in self._pipelines:
-            ranks.append((pipeline_name, pipeline.evaluate(dm)))
-
-        return RanksComparator(ranks, {})
+        pass
 
 
 # =============================================================================

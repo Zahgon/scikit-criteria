@@ -47,50 +47,12 @@ with hidden():
 
 def _codas_relative_assessment(euclidian_d, taxicab_d, tau):
     """Aux function to construct the relative assessment matrix."""
-    euclidian_i = euclidian_d[:, np.newaxis]
-    euclidian_k = euclidian_d[np.newaxis, :]
-
-    taxicab_i = taxicab_d[:, np.newaxis]
-    taxicab_k = taxicab_d[np.newaxis, :]
-
-    # Differences between distances
-    diff_euclidian = np.subtract(euclidian_i, euclidian_k)
-    diff_taxicab = np.subtract(taxicab_i, taxicab_k)
-
-    # Condition psi: |diff_euclidian| >= tau --> 1, else --> 0
-    psi = (np.abs(diff_euclidian) >= tau).astype(int)
-
-    # Final relative assessment matrix
-    rel_assessment_m = np.add(diff_euclidian, np.multiply(psi, diff_taxicab))
-
-    return rel_assessment_m, psi
+    pass
 
 
 def codas(matrix, weights, tau):
     """Execute CODAS without any validation and assuming tau value."""
-    # Weight the decision matrix
-    matrix = np.multiply(matrix, weights)
-
-    # Determine the negative-ideal solution (anti-ideal)
-    neg_sol_arr = np.min(matrix, axis=0)
-
-    # Compute Euclidean and Taxicab (Manhattan) distances
-    euclidian_distances = np.sqrt(
-        np.sum(np.subtract(matrix, neg_sol_arr) ** 2, axis=1)
-    )
-    taxicab_distances = np.sum(
-        np.abs(np.subtract(matrix, neg_sol_arr)), axis=1
-    )
-
-    # Build relative assessment matrix
-    rel_assessment_m, psi = _codas_relative_assessment(
-        euclidian_distances, taxicab_distances, tau
-    )
-
-    # Rank alternatives
-    score = np.sum(rel_assessment_m, axis=1)
-
-    return rank.rank_values(score, reverse=True), score, psi
+    pass
 
 
 class CODAS(SKCDecisionMakerABC):
@@ -131,25 +93,12 @@ class CODAS(SKCDecisionMakerABC):
     @property
     def tau(self):
         """Which tau value will be used."""
-        return self._tau
+        pass
 
     @doc_inherit(SKCDecisionMakerABC._evaluate_data)
     def _evaluate_data(self, matrix, objectives, weights, **kwargs):
-        if Objective.MIN.value in objectives:
-            raise ValueError("CODAS can't operate with minimize objective")
-        if np.any((matrix > 1) | (matrix < 0)):
-            raise ValueError(
-                "DM must be normalized (Suggested to use BenefitCostInverter)"
-            )
-        if (self.tau < 0.01) | (self.tau > 0.05):
-            warnings.warn(
-                "It is suggested to set tau at a value between 0.01 and 0.05"
-            )
-        rank, score, psi = codas(matrix, weights, tau=self.tau)
-        return rank, {"score": score, "psi": psi}
+        pass
 
     @doc_inherit(SKCDecisionMakerABC._make_result)
     def _make_result(self, alternatives, values, extra):
-        return RankResult(
-            "CODAS", alternatives=alternatives, values=values, extra=extra
-        )
+        pass

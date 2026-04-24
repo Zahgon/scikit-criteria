@@ -194,18 +194,7 @@ class SKCDecisionMakerABC(SKCMethodABC):
             Ranking.
 
         """
-        data = dm.to_dict()
-
-        result_data, extra = self._evaluate_data(**data, **kwargs)
-
-        alternatives = data["alternatives"]
-        result = self._make_result(
-            alternatives=alternatives,
-            values=result_data,
-            extra=extra,
-        )
-
-        return result
+        pass
 
     def evaluate(self, dm):
         """Validate the dm and calculate and evaluate the alternatives.
@@ -221,7 +210,7 @@ class SKCDecisionMakerABC(SKCMethodABC):
             Ranking.
 
         """
-        return self._evaluate_dm(dm)
+        pass
 
 
 # =============================================================================
@@ -286,12 +275,12 @@ class ResultABC(DiffEqualityMixin, metaclass=abc.ABCMeta):
     @property
     def method(self):
         """Name of the method that generated the result."""
-        return self._method
+        pass
 
     @property
     def alternatives(self):
         """Names of the alternatives evaluated."""
-        return self._result_series.index.to_numpy(copy=True)
+        pass
 
     @property
     def extra_(self):
@@ -302,7 +291,7 @@ class ResultABC(DiffEqualityMixin, metaclass=abc.ABCMeta):
         ``e_`` is an alias for this property
 
         """
-        return self._extra
+        pass
 
     e_ = extra_  # shortcut to extra_
 
@@ -343,13 +332,7 @@ class ResultABC(DiffEqualityMixin, metaclass=abc.ABCMeta):
         check_dtypes=False,
     ):
         def array_allclose(left_value, right_value):
-            return np.allclose(
-                left_value,
-                right_value,
-                rtol=rtol,
-                atol=atol,
-                equal_nan=equal_nan,
-            )
+            pass
 
         members = {
             "method": np.array_equal,
@@ -369,11 +352,7 @@ class ResultABC(DiffEqualityMixin, metaclass=abc.ABCMeta):
         The method doesn't check the method or the extra parameters.
 
         """
-        the_diff = self.diff(other)
-        return (
-            "alternatives" not in the_diff.members_diff
-            and "values" not in the_diff.members_diff
-        )
+        pass
 
     # REPR ====================================================================
 
@@ -396,19 +375,7 @@ class ResultABC(DiffEqualityMixin, metaclass=abc.ABCMeta):
         Mainly for IPython notebook.
 
         """
-        df = self._result_series.to_frame().T
-        original_html = df.style._repr_html_()
-        rtype = self._skcriteria_result_series.lower()
-
-        # add metadata
-        html = (
-            f"<div class='skcresult-{rtype} skcresult'>\n"
-            f"{original_html}"
-            f"<em class='skcresult-method'>Method: {self.method}</em>\n"
-            "</div>"
-        )
-
-        return html
+        pass
 
 
 @doc_inherit(ResultABC, warn_class=False)
@@ -427,37 +394,22 @@ class RankResult(ResultABC):
         # the sorted unique values of the rank!
         # [1, 1, 1, 2, 3] >>> [1, 2, 3] <<< OK! this is consecutive
         # [1, 1, 4, 4, 3] >>> [1, 3, 4]  <<< BAD this is not consecutive
-        cleaned_values = np.sort(np.unique(values))
-
-        # the size of the sorted unique values
-        # len([1, 2, 3]) => 3
-        # len([1, 3, 4]) => 3
-        length = len(cleaned_values)
-
-        # this create the expected rank of this length (must start in 1)
-        # [1, 2, 3] -> [1, 2, 3]
-        # [1, 3, 4] -> [1, 2, 3]
-        expected = np.arange(length) + 1
-
-        # if the sorted unique values are not the expected, this is not a rank
-        if not np.array_equal(np.sort(cleaned_values), expected):
-            raise ValueError(f"The data {values} doesn't look like a ranking")
+        pass
 
     @property
     def has_ties_(self):
         """Return True if two alternatives shares the same ranking."""
-        values = self.values
-        return len(np.unique(values)) != len(values)
+        pass
 
     @property
     def ties_(self):
         """Counter object that counts how many times each value appears."""
-        return Counter(self.values)
+        pass
 
     @property
     def rank_(self):
         """Alias for ``values``."""
-        return self.values
+        pass
 
     @property
     def untied_rank_(self):
@@ -468,9 +420,7 @@ class RankResult(ResultABC):
         command ``numpy.argsort(rank_) + 1``.
 
         """
-        if self.has_ties_:
-            return np.argsort(self.rank_) + 1
-        return self.rank_
+        pass
 
     def to_series(self, *, untied=False):
         """The result as `pandas.Series`."""
@@ -497,23 +447,22 @@ class KernelResult(ResultABC):
 
     @doc_inherit(ResultABC._validate_result)
     def _validate_result(self, values):
-        if np.asarray(values).dtype != bool:
-            raise ValueError(f"The data {values} doesn't look like a kernel")
+        pass
 
     @property
     def kernel_(self):
         """Alias for ``values``."""
-        return self.values
+        pass
 
     @property
     def kernel_size_(self):
         """How many alternatives has the kernel."""
-        return np.sum(self.kernel_)
+        pass
 
     @property
     def kernel_where_(self):
         """Indexes of the alternatives that are part of the kernel."""
-        return np.where(self.kernel_)[0]
+        pass
 
     @property
     @deprecated(
@@ -522,11 +471,9 @@ class KernelResult(ResultABC):
     )
     def kernelwhere_(self):
         """Indexes of the alternatives that are part of the kernel."""
-        return self.kernel_where_
+        pass
 
     @property
     def kernel_alternatives_(self):
         """Return the names of alternatives in the kernel."""
-        return self._result_series.index[self._result_series].to_numpy(
-            copy=True
-        )
+        pass

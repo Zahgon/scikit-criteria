@@ -107,7 +107,7 @@ class _Loc:
     @property
     def name(self):
         """The name of the locator."""
-        return self._name
+        pass
 
     def __getitem__(self, slc):
         """dm[slc] <==> dm.__getitem__(slc)."""
@@ -352,9 +352,7 @@ class DecisionMatrix(DiffEqualityMixin):
         ``pandas.Series``.
 
         """
-        arr = self._data_df.index.to_numpy(copy=True)
-        slicer = self._data_df.loc.__getitem__
-        return _ACArray(arr, slicer)
+        pass
 
     @property
     def criteria(self):
@@ -364,20 +362,12 @@ class DecisionMatrix(DiffEqualityMixin):
         ``pandas.Series``.
 
         """
-        arr = self._data_df.columns.to_numpy(copy=True)
-        slicer = self._data_df.__getitem__
-        return _ACArray(arr, slicer)
+        pass
 
     @property
     def weights(self):
         """Weights of the criteria."""
-        return pd.Series(
-            self._weights,
-            dtype=float,
-            index=self._data_df.columns.copy(deep=True),
-            name="Weights",
-            copy=True,
-        )
+        pass
 
     @property
     def objectives(self):
@@ -392,16 +382,12 @@ class DecisionMatrix(DiffEqualityMixin):
     @property
     def minwhere(self):
         """Mask with value True if the criterion is to be minimized."""
-        mask = self.objectives == Objective.MIN
-        mask.name = "minwhere"
-        return mask
+        pass
 
     @property
     def maxwhere(self):
         """Mask with value True if the criterion is to be maximized."""
-        mask = self.objectives == Objective.MAX
-        mask.name = "maxwhere"
-        return mask
+        pass
 
     # READ ONLY PROPERTIES ====================================================
 
@@ -413,12 +399,7 @@ class DecisionMatrix(DiffEqualityMixin):
         - Maximize = Objective.MAX.value
 
         """
-        return pd.Series(
-            [o.value for o in self.objectives],
-            dtype=np.int8,
-            index=self._data_df.columns.copy(deep=True),
-            copy=True,
-        )
+        pass
 
     @property
     def matrix(self):
@@ -430,19 +411,12 @@ class DecisionMatrix(DiffEqualityMixin):
         ``DecisionMatrix.to_dataframe()``
 
         """
-        mtx = self._data_df.copy(deep=True)
-        mtx.index = self._data_df.index.copy(deep=True)
-        mtx.index.name = "Alternatives"
-        mtx.columns = self._data_df.columns.copy(deep=True)
-        mtx.columns.name = "Criteria"
-        return mtx
+        pass
 
     @property
     def dtypes(self):
         """Dtypes of the criteria."""
-        series = self._data_df.dtypes.copy(deep=True)
-        series.index = self._data_df.dtypes.index.copy(deep=True)
-        return series
+        pass
 
     # ACCESSORS (YES, WE USE CACHED PROPERTIES IS THE EASIEST WAY) ============
 
@@ -491,16 +465,7 @@ class DecisionMatrix(DiffEqualityMixin):
             Series name is 'ConstantsCriteria'.
 
         """
-        std_kws = {} if std_kws is None else std_kws
-        isclose_kws = {} if isclose_kws is None else isclose_kws
-
-        std = self._data_df.std(axis=0, **std_kws)
-        is_constants_enough = np.isclose(std, 0.0, **isclose_kws)
-
-        constants = pd.Series(is_constants_enough, index=self._data_df.columns)
-        constants.name = "constant_criteria"
-
-        return constants
+        pass
 
     def copy(self, **kwargs):
         """Create a copy of the current DecisionMatrix instance.
@@ -631,52 +596,7 @@ class DecisionMatrix(DiffEqualityMixin):
         By default, this method uses ``bold_rows=True``.
 
         """
-        # set default parameter for pandas.DataFrame.to_latex()
-        kwargs.setdefault("bold_rows", True)
-
-        # create a DataFrame version of the DecisionMatrix
-        df = self.to_dataframe()
-
-        # generate the column names
-        columns = (
-            [rf"\textbf{{{col}}}" for col in df.columns]
-            if bold_columns
-            else list(df.columns)
-        )
-
-        # change the column names of the DataFrame
-        # this is a context manager, so it will be reverted automatically
-        with df_temporal_header(df, columns) as df:
-            # generate the latex
-            original_latex = df.to_latex(**kwargs)
-
-        # split the latex in lines
-        latex_lines = original_latex.splitlines()
-
-        # generate the string to search the weights line
-        # this is used to add a line break before the weights row
-        weights_line_starts_with = (
-            r"\textbf{weights} & " if kwargs["bold_rows"] else "weights & "
-        )
-
-        # search the line number of the weights
-        weights_line_number = None
-        for lineno, line in enumerate(latex_lines):
-            if line.startswith(weights_line_starts_with):
-                weights_line_number = lineno
-                break
-
-        # add a line break after the weights row
-        # TODO: this might only work if the pandas stylers are
-        #       configured with the default settings
-        if weights_line_number:  # pragma: no cover
-            latex_lines.insert(weights_line_number + 1, r"\midrule")
-
-        # join the lines again
-        latex = "\n".join(latex_lines)
-
-        # return the final latex
-        return latex
+        pass
 
     @deprecate.deprecated(
         reason=(
@@ -703,7 +623,7 @@ class DecisionMatrix(DiffEqualityMixin):
             Summary statistics of DecisionMatrix provided.
 
         """
-        return self._data_df.describe(**kwargs)
+        pass
 
     # IO ======================================================================
 
@@ -769,19 +689,11 @@ class DecisionMatrix(DiffEqualityMixin):
 
         # Check if have the same shape and if all elements are equal.
         def same_shape_array_equal(left_value, right_value):
-            return same_shape and np.array_equal(
-                left_value, right_value, equal_nan=False
-            )
+            pass
 
         # Check if have the same shape and if all elements are close.
         def same_shape_array_allclose(left_value, right_value):
-            return same_shape and np.allclose(
-                left_value,
-                right_value,
-                rtol=rtol,
-                atol=atol,
-                equal_nan=equal_nan,
-            )
+            pass
 
         members = {
             "shape": np.array_equal,  # the shape must be equal
@@ -834,7 +746,7 @@ class DecisionMatrix(DiffEqualityMixin):
         instance of ``DecisionMatrix``.
 
         """
-        return _Loc("loc", self._data_df.loc, self.objectives, self.weights)
+        pass
 
     @property
     def iloc(self):
@@ -848,7 +760,7 @@ class DecisionMatrix(DiffEqualityMixin):
         instance of ``DecisionMatrix``.
 
         """
-        return _Loc("iloc", self._data_df.iloc, self.objectives, self.weights)
+        pass
 
     # REPR ====================================================================
 
@@ -856,31 +768,11 @@ class DecisionMatrix(DiffEqualityMixin):
         self, only=None, fmt="{criteria}[{objective}{weight}]"
     ):
         """Columns names with COW (Criteria, Objective, Weight)."""
-        criteria = self._data_df.columns.to_series()
-        objectives = self.objectives
-        weights = self.weights
-
-        if only:
-            mask = self._data_df.columns.isin(only)
-            criteria = criteria[mask][only]
-            objectives = objectives[mask][only]
-            weights = weights[mask][only]
-
-        weights = pd_fmt.format_array(weights, None)
-
-        headers = []
-        for crit, obj, weight in zip(criteria, objectives, weights):
-            header = fmt.format(
-                criteria=crit, objective=obj.to_symbol(), weight=weight
-            )
-            headers.append(header)
-        return np.array(headers)
+        pass
 
     def _get_axc_dimensions(self):
         """Dimension footnote with AxC (Alternatives x Criteria)."""
-        a_number, c_number = self.shape
-        dimensions = f"{a_number} Alternatives x {c_number} Criteria"
-        return dimensions
+        pass
 
     def __repr__(self):
         """dm.__repr__() <==> repr(dm)."""
@@ -901,23 +793,7 @@ class DecisionMatrix(DiffEqualityMixin):
 
         Mainly for IPython notebook.
         """
-        header = self._get_cow_headers()
-        dimensions = self._get_axc_dimensions()
-
-        # retrieve the original string
-        with df_temporal_header(self._data_df, header) as df:
-            with pd.option_context("display.show_dimensions", False):
-                original_html = df._repr_html_()
-
-        # add dimension
-        html = (
-            "<div class='decisionmatrix'>\n"
-            f"{original_html}"
-            f"<em class='decisionmatrix-dim'>{dimensions}</em>\n"
-            "</div>"
-        )
-
-        return html
+        pass
 
 
 # =============================================================================

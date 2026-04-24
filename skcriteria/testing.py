@@ -51,8 +51,7 @@ def _assert(cond, err_msg):
         The error message to be raised if the condition is false.
 
     """
-    if not cond:
-        raise AssertionError(err_msg)
+    pass
 
 
 def assert_dmatrix_equals(left, right, **diff_kws):
@@ -75,35 +74,7 @@ def assert_dmatrix_equals(left, right, **diff_kws):
         If the two DecisionMatrix objects are not equal.
 
     """
-    # Check if left is a DecisionMatrix
-    _assert(
-        isinstance(left, DecisionMatrix),
-        f"'left' is not a DecisionMatrix instance. Found {type(left)!r}",
-    )
-
-    # Check if left and right are equal
-    diff = left.diff(right, **diff_kws)
-    if not diff.has_differences:  # if there are no differences end the test
-        return
-
-    # Check if right is a DecisionMatrix
-    _assert(
-        diff.right_type is DecisionMatrix,
-        f"'right' is not a DecisionMatrix instance. Found {type(right)!r}",
-    )
-
-    # Check wich member are different
-    _assert("shape" not in diff.members_diff, "'shape' are not equal")
-    _assert("criteria" not in diff.members_diff, "'criteria' are not equal")
-    _assert(
-        "alternatives" not in diff.members_diff, "'alternatives' are not equal"
-    )
-    _assert(
-        "objectives" not in diff.members_diff, "'objectives' are not equal"
-    )
-    _assert("weights" not in diff.members_diff, "'weights' are not equal")
-    _assert("matrix" not in diff.members_diff, "'matrix' are not equal")
-    _assert("dtypes" not in diff.members_diff, "'dtypes' are not equal")
+    pass
 
 
 def assert_result_equals(left, right, **diff_kws):
@@ -124,34 +95,7 @@ def assert_result_equals(left, right, **diff_kws):
     AssertionError if the two results are not equal.
 
     """
-    # Check if left is a ResultABC
-    _assert(
-        isinstance(left, ResultABC),
-        f"'left' is not a ResultABC instance. Found {type(left)!r}",
-    )
-
-    # check if left and right are equal
-    diff = left.diff(right, **diff_kws)
-    if not diff.has_differences:  # if there are no differences end the test
-        return
-
-    # check if right is a ResultABC
-    _assert(
-        diff.different_types is False,
-        f"'right' is not a ResultABC instance. Found {diff.right_type!r}",
-    )
-
-    # Check wich member are different
-    _assert(
-        "alternatives" not in diff.members_diff, "'alternatives' are not equal"
-    )
-    _assert(
-        "method" not in diff.members_diff,
-        f"'method' mismatch: Expected {left.method!r}, "
-        f"but got {right.method!r}.",
-    )
-    _assert("values" not in diff.members_diff, "'values' are not equal")
-    _assert("extra_" not in diff.members_diff, "'extra_' are not equal")
+    pass
 
 
 def assert_rcmp_equals(left, right, **diff_kws):
@@ -180,36 +124,4 @@ def assert_rcmp_equals(left, right, **diff_kws):
         equal.
 
     """
-    # check if left is a RanksComparator
-    _assert(
-        isinstance(left, RanksComparator),
-        f"'left' is not a RanksComparator instance. Found {type(left)!r}",
-    )
-
-    # check if left and right has some difference
-    diff = left.diff(right, **diff_kws)
-    if not diff.has_differences:  # if there are no differences end the test
-        return
-
-    # check if right is a RanksComparator
-    _assert(
-        diff.different_types is False,
-        "'right' is not a RanksComparator instance. "
-        f"Found {diff.right_type!r}",
-    )
-
-    # check if left and right have the same length
-    llen, rlen = len(left), len(right)
-    _assert(
-        llen == rlen,
-        f"RanksComparator instances have different lengths: {llen} != {rlen}",
-    )
-
-    # check if left and right have the same ranks
-    enum_zip_ranks = enumerate(zip(left.ranks, right.ranks))
-    for idx, ((lrank_name, lrank), (rrank_name, rrank)) in enum_zip_ranks:
-        try:
-            _assert(lrank_name == rrank_name, "Name missmatch")
-            assert_result_equals(lrank, rrank)
-        except AssertionError as err:
-            raise AssertionError(f"Mismatch at index {idx}") from err
+    pass

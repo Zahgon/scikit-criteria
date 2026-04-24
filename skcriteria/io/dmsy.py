@@ -144,23 +144,7 @@ def _numpy_array_representer(dumper, obj):
         - [1.0, 2.0, 3.0]
         - [4.0, 5.0, 6.0]
     """
-    target_type = _NUMPY_TO_PYTHON_DTYPE_MAP.get(obj.dtype.kind)
-
-    if target_type:
-        obj = obj.astype(target_type)
-
-    # Convert to Python list
-    python_list = obj.tolist()
-
-    # Use np.ndim() to determine flow style consistently
-    dimensions = np.ndim(obj)
-    flow_style = dimensions < 2
-
-    return dumper.represent_sequence(
-        "tag:yaml.org,2002:seq",
-        python_list,
-        flow_style=flow_style,
-    )
+    pass
 
 
 def _numpy_scalar_representer(dumper, data):
@@ -178,12 +162,7 @@ def _numpy_scalar_representer(dumper, data):
     yaml.Node
         YAML node representing the scalar value.
     """
-    item = data.item()
-    if isinstance(item, np.generic):  # longdouble fix
-        target_type = _NUMPY_TO_PYTHON_DTYPE_MAP.get(item.dtype.kind)
-        item = target_type(item)
-
-    return dumper.represent_data(item)
+    pass
 
 
 def _iterable_not_ndarray_representer(dumper, data):
@@ -206,15 +185,7 @@ def _iterable_not_ndarray_representer(dumper, data):
     yaml.SequenceNode
         YAML sequence node with appropriate flow_style.
     """
-    python_list = list(data)
-
-    # Use np.ndim() for consistent dimensionality checking
-    dimensions = np.ndim(python_list)
-    flow_style = dimensions < 2
-
-    return dumper.represent_sequence(
-        "tag:yaml.org,2002:seq", python_list, flow_style=flow_style
-    )
+    pass
 
 
 # Register representers in the custom dumper
@@ -258,10 +229,7 @@ def _register_dmsy_reader(reader_cls):
     class
         The registered reader class.
     """
-    dm_type = reader_cls.dm_type
-    version = reader_cls.version
-    _HANDLERS[(dm_type, version)] = reader_cls
-    return reader_cls
+    pass
 
 
 @_register_dmsy_reader

@@ -69,7 +69,7 @@ class SKCByCriteriaFilterABC(SKCTransformerABC):
         criterion, and the value is the filter condition.
 
         """
-        return dict(zip(self._criteria, self._filters))
+        pass
 
     @property
     def ignore_missing_criteria(self):
@@ -80,7 +80,7 @@ class SKCByCriteriaFilterABC(SKCTransformerABC):
         fail.
 
         """
-        return self._ignore_missing_criteria
+        pass
 
     @abc.abstractmethod
     def _coerce_filters(self, filters):
@@ -110,36 +110,7 @@ class SKCByCriteriaFilterABC(SKCTransformerABC):
     @doc_inherit(SKCTransformerABC._transform_data)
     def _transform_data(self, matrix, criteria, alternatives, **kwargs):
         # determine which criteria defined in the filter are in the DM
-        criteria_to_use, criteria_filters = [], []
-        for crit, flt in zip(self._criteria, self._filters):
-            if crit not in criteria and not self._ignore_missing_criteria:
-                raise ValueError(f"Missing criteria: {crit}")
-            elif crit in criteria:
-                criteria_to_use.append(crit)
-                criteria_filters.append(flt)
-
-        if criteria_to_use:
-            mask = self._make_mask(
-                matrix=matrix,
-                criteria=criteria,
-                criteria_to_use=criteria_to_use,
-                criteria_filters=criteria_filters,
-            )
-
-            filtered_matrix = matrix[mask]
-            filtered_alternatives = alternatives[mask]
-
-        else:
-            filtered_matrix = matrix
-            filtered_alternatives = alternatives
-
-        kwargs.update(
-            matrix=filtered_matrix,
-            criteria=criteria,
-            alternatives=filtered_alternatives,
-            dtypes=None,
-        )
-        return kwargs
+        pass
 
 
 # =============================================================================
@@ -188,29 +159,10 @@ class Filter(SKCByCriteriaFilterABC):
     """
 
     def _coerce_filters(self, filters):
-        criteria, criteria_filters = [], []
-        for filter_name, filter_value in filters.items():
-            if not isinstance(filter_name, str):
-                raise ValueError("All filter keys must be instance of 'str'")
-            if not callable(filter_value):
-                raise ValueError("All filter values must be callable")
-            criteria.append(filter_name)
-            criteria_filters.append(filter_value)
-        return tuple(criteria), tuple(criteria_filters)
+        pass
 
     def _make_mask(self, matrix, criteria, criteria_to_use, criteria_filters):
-        mask_list = []
-        for crit_name, crit_filter in zip(criteria_to_use, criteria_filters):
-            crit_idx = np.in1d(criteria, crit_name, assume_unique=False)
-            crit_array = matrix[:, crit_idx].flatten()
-            crit_mask = np.apply_along_axis(
-                crit_filter, axis=0, arr=crit_array
-            )
-            mask_list.append(crit_mask)
-
-        mask = np.all(np.column_stack(mask_list), axis=1)
-
-        return mask
+        pass
 
 
 # =============================================================================
@@ -243,24 +195,10 @@ class SKCArithmeticFilterABC(SKCByCriteriaFilterABC):
         raise NotImplementedError()
 
     def _coerce_filters(self, filters):
-        criteria, criteria_filters = [], []
-        for filter_name, filter_value in filters.items():
-            if not isinstance(filter_name, str):
-                raise ValueError("All filter keys must be instance of 'str'")
-            if not isinstance(filter_value, (int, float, complex, np.number)):
-                raise ValueError(
-                    "All filter values must be some kind of number"
-                )
-            criteria.append(filter_name)
-            criteria_filters.append(filter_value)
-        return tuple(criteria), tuple(criteria_filters)
+        pass
 
     def _make_mask(self, matrix, criteria, criteria_to_use, criteria_filters):
-        idxs = np.in1d(criteria, criteria_to_use)
-        matrix = matrix[:, idxs]
-        mask = np.all(self._filter(matrix, criteria_filters), axis=1)
-
-        return mask
+        pass
 
 
 @doc_inherit(SKCArithmeticFilterABC, warn_class=False)
@@ -505,32 +443,10 @@ class SKCSetFilterABC(SKCByCriteriaFilterABC):
         raise NotImplementedError()
 
     def _coerce_filters(self, filters):
-        criteria, criteria_filters = [], []
-        for filter_name, filter_value in filters.items():
-            if not isinstance(filter_name, str):
-                raise ValueError("All filter keys must be instance of 'str'")
-
-            if not (
-                isinstance(filter_value, Collection) and len(filter_value)
-            ):
-                raise ValueError(
-                    "All filter values must be iterable with length > 1"
-                )
-            criteria.append(filter_name)
-            criteria_filters.append(np.asarray(filter_value))
-        return criteria, criteria_filters
+        pass
 
     def _make_mask(self, matrix, criteria, criteria_to_use, criteria_filters):
-        mask_list = []
-        for fname, fset in zip(criteria_to_use, criteria_filters):
-            crit_idx = np.in1d(criteria, fname, assume_unique=False)
-            crit_array = matrix[:, crit_idx].flatten()
-            crit_mask = self._set_filter(crit_array, fset)
-            mask_list.append(crit_mask)
-
-        mask = np.all(np.column_stack(mask_list), axis=1)
-
-        return mask
+        pass
 
 
 @doc_inherit(SKCSetFilterABC, warn_class=False)
@@ -567,7 +483,7 @@ class FilterIn(SKCSetFilterABC):
     """
 
     def _set_filter(self, arr, cond):
-        return np.isin(arr, cond)
+        pass
 
 
 @doc_inherit(SKCSetFilterABC, warn_class=False)
@@ -604,7 +520,7 @@ class FilterNotIn(SKCSetFilterABC):
     """
 
     def _set_filter(self, arr, cond):
-        return np.isin(arr, cond, invert=True)
+        pass
 
 
 # =============================================================================
@@ -666,30 +582,12 @@ class FilterNonDominated(SKCTransformerABC):
     def strict(self):
         """If the filter must remove the dominated or strictly-dominated \
         alternatives."""
-        return self._strict
+        pass
 
     @doc_inherit(SKCTransformerABC._transform_data)
     def _transform_data(self, matrix, alternatives, dominated_mask, **kwargs):
-        filtered_matrix = matrix[~dominated_mask]
-        filtered_alternatives = alternatives[~dominated_mask]
-
-        kwargs.update(
-            matrix=filtered_matrix,
-            alternatives=filtered_alternatives,
-        )
-        return kwargs
+        pass
 
     @doc_inherit(SKCTransformerABC.transform)
     def transform(self, dm):
-        data = dm.to_dict()
-        dominated_mask = dm.dominance.dominated(strict=self._strict).to_numpy(
-            copy=True
-        )
-
-        transformed_data = self._transform_data(
-            dominated_mask=dominated_mask, **data
-        )
-
-        transformed_dm = DecisionMatrix.from_mcda_data(**transformed_data)
-
-        return transformed_dm
+        pass

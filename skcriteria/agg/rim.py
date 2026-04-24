@@ -65,36 +65,7 @@ def _rim(matrix, weights, ref_ideals, ranges):
     # Normalize the valuation matrix X
     # using the reference ideal and ranges
     # in the sense of the papers RIM
-    norm_matrix = np.empty_like(matrix, dtype=float)
-    for i in range(matrix.shape[0]):
-        for j in range(matrix.shape[1]):
-            norm_matrix[i, j] = _rim_normalize(
-                matrix[i, j],
-                ranges[j],
-                ref_ideals[j],
-            )
-
-    # Calculate the weighted normalized matrix
-    weighted_matrix = norm_matrix * weights
-
-    # Calculate the variation to the normalized
-    # reference ideal for each alternative
-    i_plus = np.linalg.norm(
-        weighted_matrix - weights, axis=1
-    )  # distance to ideal
-    i_minus = np.linalg.norm(weighted_matrix, axis=1)  # distance to origin
-
-    # Calculate the relative index of each alternative
-    relative_index = i_minus / (i_plus + i_minus)
-    ranking = rank.rank_values(relative_index, reverse=True)
-
-    return ranking, {
-        "score": relative_index,
-        "norm_matrix": norm_matrix,
-        "weighted_matrix": weighted_matrix,
-        "i_plus": i_plus,
-        "i_minus": i_minus,
-    }
+    pass
 
 
 class RIM(SKCDecisionMakerABC):
@@ -138,48 +109,15 @@ class RIM(SKCDecisionMakerABC):
     @doc_inherit(SKCDecisionMakerABC._evaluate_data)
     def _evaluate_data(self, matrix, weights, ref_ideals, ranges, **kwargs):
 
-        ranking, method_extra = _rim(matrix, weights, ref_ideals, ranges)
-
-        extra = {"ref_ideals": ref_ideals, "ranges": ranges, **method_extra}
-
-        return ranking, extra
+        pass
 
     @doc_inherit(SKCDecisionMakerABC._make_result)
     def _make_result(self, alternatives, values, extra):
-        return RankResult(
-            "RIM",
-            alternatives=alternatives,
-            values=values,
-            extra=extra,
-        )
+        pass
 
     def _validate_ranges(self, matrix, ref_ideals, ranges):
         """Validates the consistency and format of ref_ideals and ranges."""
-        n_criteria = matrix.shape[1]
-
-        if len(ref_ideals) != n_criteria:
-            raise ValueError(
-                "ref_ideals length must match number of criteria."
-            )
-        if len(ranges) != n_criteria:
-            raise ValueError("Ranges length must match number of criteria.")
-
-        if not all(
-            isinstance(ideal, tuple) and len(ideal) == 2
-            for ideal in ref_ideals
-        ):
-            raise TypeError(
-                "Each ref_ideal must be a tuple or list of length 2."
-            )
-
-        if not all(isinstance(rng, tuple) and len(rng) == 2 for rng in ranges):
-            raise TypeError("Each range must be a tuple or list of length 2.")
-
-        for i, (ideal, valid_range) in enumerate(zip(ref_ideals, ranges)):
-            if not (valid_range[0] <= ideal[0] <= ideal[1] <= valid_range[1]):
-                raise ValueError(
-                    f"{ideal} must be within ranges[{i}] = {valid_range}"
-                )
+        pass
 
     def evaluate(self, dm, *, ref_ideals=None, ranges=None):
         """Validate the decision matrix and calculate a ranking.
@@ -217,31 +155,4 @@ class RIM(SKCDecisionMakerABC):
         :py:class:`skcriteria.data.RankResult`
             Ranking.
         """
-        df_ranges = dm.matrix.agg(["min", "max"])
-
-        if ref_ideals is None:
-            where_max = np.equal(dm.objectives, Objective.MAX)
-            ideals = np.where(
-                where_max, df_ranges.loc["max"], df_ranges.loc["min"]
-            )
-            ref_ideals = ref_ideals = list(
-                map(tuple, np.stack([ideals, ideals], axis=1))
-            )
-            warnings.warn(
-                "No `ref_ideals` were provided. Using default values based "
-                "on the objectives of the decision matrix."
-                "For MAX objectives, the column maximum is used; "
-                "for MIN objectives, the minimum is used. "
-                "This produces reference intervals of length zero."
-            )
-        if ranges is None:
-            ranges = list(map(tuple, df_ranges.T.to_numpy()))
-            warnings.warn(
-                "No `ranges` were provided. "
-                "Using the minimum and maximum values of each column"
-                "in the decision matrix as default bounds."
-            )
-
-        self._validate_ranges(dm.matrix.to_numpy(), ref_ideals, ranges)
-
-        return self._evaluate_dm(dm, ref_ideals=ref_ideals, ranges=ranges)
+        pass

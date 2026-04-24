@@ -67,9 +67,7 @@ class SKCImputerABC(SKCTransformerABC):
 
     @doc_inherit(SKCTransformerABC._transform_data)
     def _transform_data(self, matrix, **kwargs):
-        imputed_matrix = self._impute(matrix=matrix)
-        kwargs.update(matrix=imputed_matrix, dtypes=None)
-        return kwargs
+        pass
 
 
 # =============================================================================
@@ -141,37 +139,30 @@ class SimpleImputer(SKCImputerABC):
     @property
     def missing_values(self):
         """The placeholder for the missing values."""
-        return self._missing_values
+        pass
 
     @property
     def strategy(self):
         """The imputation strategy."""
-        return self._strategy
+        pass
 
     @property
     def fill_value(self):
         """Used to replace all occurrences of missing_values, \
         when strategy == "constant"."""
-        return self._fill_value
+        pass
 
     @property
     def keep_empty_criteria(self):
         """If True, criteria that consist exclusively of missing values when \
         `fit` is called are returned in results when `transform` is called."""
-        return self._keep_empty_criteria
+        pass
 
     # THE IMPUTATION LOGIC ====================================================
 
     @doc_inherit(SKCImputerABC._impute)
     def _impute(self, matrix):
-        imputer = _sklimpute.SimpleImputer(
-            missing_values=self._missing_values,
-            strategy=self._strategy,
-            fill_value=self._fill_value,
-            keep_empty_features=self._keep_empty_criteria,
-        )
-        imputed_matrix = imputer.fit_transform(matrix)
-        return imputed_matrix
+        pass
 
 
 # =============================================================================
@@ -346,101 +337,83 @@ class IterativeImputer(SKCImputerABC):
     @property
     def estimator(self):
         """Used at each step of the round-robin imputation."""
-        return self._estimator
+        pass
 
     @property
     def missing_values(self):
         """The placeholder for the missing values."""
-        return self._missing_values
+        pass
 
     @property
     def sample_posterior(self):
         """Whether to sample from the (Gaussian) predictive posterior of the \
         fitted estimator for each imputation."""
-        return self._sample_posterior
+        pass
 
     @property
     def max_iter(self):
         """Maximum number of imputation rounds."""
-        return self._max_iter
+        pass
 
     @property
     def tol(self):
         """Tolerance of the stopping condition."""
-        return self._tol
+        pass
 
     @property
     def n_nearest_criteria(self):
         """Number of other criteria to use to estimate the missing values of \
         each criteria column."""
-        return self._n_nearest_criteria
+        pass
 
     @property
     def initial_strategy(self):
         """Which strategy to use to initialize the missing values."""
-        return self._initial_strategy
+        pass
 
     @property
     def imputation_order(self):
         """The order in which the criteria will be imputed."""
-        return self._imputation_order
+        pass
 
     @property
     def min_value(self):
         """Minimum possible imputed value."""
-        return self._min_value
+        pass
 
     @property
     def max_value(self):
         """Maximum possible imputed value."""
-        return self._max_value
+        pass
 
     @property
     def verbose(self):
         """Verbosity flag, controls the debug messages that are issued as \
         functions are evaluated."""
-        return self._verbose
+        pass
 
     @property
     def random_state(self):
         """The seed of the pseudo random number generator to use."""
-        return self._random_state
+        pass
 
     @property
     def keep_empty_criteria(self):
         """If True, criteria that consist exclusively of missing values when \
         `fit` is called are returned in results when `transform` is called."""
-        return self._keep_empty_criteria
+        pass
 
     @property
     def fill_value(self):
         """Used to replace all occurrences of missing_values \
         When strategy="constant"."""
-        return self._fill_value
+        pass
 
     # THE IMPUTATION LOGIC ====================================================
 
     @doc_inherit(SKCImputerABC._impute)
     def _impute(self, matrix):
-        imputer = _sklimpute.IterativeImputer(
-            estimator=self._estimator,
-            missing_values=self._missing_values,
-            sample_posterior=self._sample_posterior,
-            max_iter=self._max_iter,
-            tol=self._tol,
-            n_nearest_features=self._n_nearest_criteria,
-            initial_strategy=self._initial_strategy,
-            imputation_order=self._imputation_order,
-            skip_complete=False,
-            min_value=self._min_value,
-            max_value=self._max_value,
-            verbose=self._verbose,
-            random_state=self._random_state,
-            keep_empty_features=self._keep_empty_criteria,
-            fill_value=self._fill_value,
-        )
-        imputed_matrix = imputer.fit_transform(matrix)
-        return imputed_matrix
+        pass
 
 
 # =============================================================================
@@ -525,39 +498,31 @@ class KNNImputer(SKCImputerABC):
     @property
     def missing_values(self):
         """The placeholder for the missing values."""
-        return self._missing_values
+        pass
 
     @property
     def n_neighbors(self):
         """Number of neighboring samples to use for imputation."""
-        return self._n_neighbors
+        pass
 
     @property
     def weights(self):
         """Weight function used in prediction."""
-        return self._weights
+        pass
 
     @property
     def metric(self):
         """Distance metric for searching neighbors."""
-        return self._metric
+        pass
 
     @property
     def keep_empty_criteria(self):
         """If True, criteria that consist exclusively of missing values when \
         `fit` is called are returned in results when `transform` is called."""
-        return self._keep_empty_criteria
+        pass
 
     # THE IMPUTATION LOGIC ====================================================
 
     @doc_inherit(SKCImputerABC._impute)
     def _impute(self, matrix):
-        imputer = _sklimpute.KNNImputer(
-            missing_values=self._missing_values,
-            n_neighbors=self._n_neighbors,
-            weights=self._weights,
-            metric=self._metric,
-            keep_empty_features=self._keep_empty_criteria,
-        )
-        imputed_matrix = imputer.fit_transform(matrix)
-        return imputed_matrix
+        pass

@@ -33,25 +33,7 @@ with hidden():
 
 def mabac(matrix, weights):
     """Execute MABAC without any validation."""
-    # Create normalized matrix maintaining original column order
-
-    weighted_matrix = (matrix + 1) * weights
-
-    # border approximation area (BAA)
-    m = matrix.shape[0]  # number of alternatives
-    border_approximation_area = np.prod(weighted_matrix, axis=0) ** (1 / m)
-
-    # distance from BAA
-    distance = weighted_matrix - border_approximation_area
-
-    score = np.sum(distance, axis=1)
-
-    # ranking (higher score is better)
-    return (
-        rank.rank_values(score, reverse=True),
-        score,
-        border_approximation_area,
-    )
+    pass
 
 
 class MABAC(SKCDecisionMakerABC):
@@ -81,19 +63,8 @@ class MABAC(SKCDecisionMakerABC):
 
     @doc_inherit(SKCDecisionMakerABC._evaluate_data)
     def _evaluate_data(self, matrix, objectives, weights, **kwargs):
-        if np.any(objectives == Objective.MIN):
-            raise ValueError("MABAC does not support minimization objectives.")
-        rank, score, border_approximation_area = mabac(matrix, weights)
-        return rank, {
-            "score": score,
-            "border_approximation_area": border_approximation_area,
-        }
+        pass
 
     @doc_inherit(SKCDecisionMakerABC._make_result)
     def _make_result(self, alternatives, values, extra):
-        return RankResult(
-            "MABAC",
-            alternatives=alternatives,
-            values=values,
-            extra=extra,
-        )
+        pass

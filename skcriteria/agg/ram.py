@@ -31,18 +31,7 @@ with hidden():
 
 def ram(matrix, objectives, weights):
     """Execute RAM without any validation."""
-    weighted_matrix = np.multiply(matrix, weights)
-
-    sum_benefit = np.sum(
-        weighted_matrix[:, objectives == Objective.MAX.value], axis=1
-    )
-    sum_cost = np.sum(
-        weighted_matrix[:, objectives == Objective.MIN.value], axis=1
-    )
-
-    score = np.power(2 + sum_benefit, 1 / (2 + sum_cost))
-
-    return rank.rank_values(score, reverse=True), sum_benefit, sum_cost, score
+    pass
 
 
 class RAM(SKCDecisionMakerABC):
@@ -82,18 +71,8 @@ class RAM(SKCDecisionMakerABC):
 
     @doc_inherit(SKCDecisionMakerABC._evaluate_data)
     def _evaluate_data(self, matrix, weights, objectives, **kwargs):
-        rank, sum_benefit, sum_cost, score = ram(matrix, objectives, weights)
-        return rank, {
-            "sum_benefit": sum_benefit,
-            "sum_cost": sum_cost,
-            "score": score,
-        }
+        pass
 
     @doc_inherit(SKCDecisionMakerABC._make_result)
     def _make_result(self, alternatives, values, extra):
-        return RankResult(
-            "RAM",
-            alternatives=alternatives,
-            values=values,
-            extra=extra,
-        )
+        pass

@@ -132,7 +132,7 @@ class FallbackTieBreaker(SKCMethodABC):
         decision maker
             The primary decision maker instance used for initial ranking.
         """
-        return self._dmaker
+        pass
 
     @property
     def untier(self):
@@ -144,7 +144,7 @@ class FallbackTieBreaker(SKCMethodABC):
             The fallback decision maker instance used to break ties
             from the primary decision maker.
         """
-        return self._untier
+        pass
 
     @property
     def force(self):
@@ -156,7 +156,7 @@ class FallbackTieBreaker(SKCMethodABC):
         bool
             True if forced untying is enabled, False otherwise.
         """
-        return self._force
+        pass
 
     # LOGIC ===================================================================
 
@@ -177,14 +177,7 @@ class FallbackTieBreaker(SKCMethodABC):
             A tuple containing the rank value and a list of alternatives
             that share that rank.
         """
-        # Get all unique rank values
-        values = set(orank.values)
-        series = orank.to_series()
-
-        # For each rank value, find all alternatives with that rank
-        for rank_value in sorted(values):
-            alts = list(series[series == rank_value].index)
-            yield rank_value, alts
+        pass
 
     def _get_relative_rank_series(self, dm, alts, untier, last_assigned_rank):
         """Calculate relative ranks for a group of tied alternatives.
@@ -211,20 +204,7 @@ class FallbackTieBreaker(SKCMethodABC):
             Series containing the relative ranks for the tied alternatives,
             indexed by alternative names.
         """
-        if len(alts) == 1:
-            # Single alternative, assign next sequential rank
-            relative_rank_dict = {alts[0]: last_assigned_rank + 1}
-        else:
-            # Multiple tied alternatives, use fallback to break ties
-            sub_dm = dm.loc[alts]  # Extract submatrix for tied alternatives
-            sub_rank = untier.evaluate(sub_dm)  # Apply fallback decision maker
-
-            # Adjust ranks to maintain sequential ordering
-            relative_values = sub_rank.values + last_assigned_rank
-            relative_rank_dict = dict(zip(alts, relative_values))
-
-        relative_rank_series = pd.Series(relative_rank_dict)
-        return relative_rank_series
+        pass
 
     def _get_rank_method_name(self, orank, untier):
         """Construct the method name for the tie-broken ranking.
@@ -244,10 +224,7 @@ class FallbackTieBreaker(SKCMethodABC):
         str
             Formatted method name showing the combination of methods used.
         """
-        omethod = orank.method
-        untier_name = untier.get_method_name()
-        method_name = f"{omethod}+FallbackTieBreaker({untier_name})"
-        return method_name
+        pass
 
     def _patch_extra(self, orank, untier, forced):
         """Create enhanced metadata dictionary for the tie-broken result.
@@ -270,20 +247,7 @@ class FallbackTieBreaker(SKCMethodABC):
             Enhanced metadata dictionary containing original information
             plus tie-breaking details.
         """
-        # Start with original metadata
-        extra = orank.extra_.to_dict()
-
-        # Add tie-breaking specific information
-        extra["fallback_tiebreaker"] = Bunch(
-            "fallback_tiebreaker",
-            {
-                "original_method": orank.method,
-                "fallback_method": untier.get_method_name(),
-                "original_values": orank.values,
-                "forced": forced,
-            },
-        )
-        return extra
+        pass
 
     def evaluate(self, dm):
         """Evaluate the decision matrix using the fallback tie-breaking \
@@ -306,76 +270,4 @@ class FallbackTieBreaker(SKCMethodABC):
             :py:attr:`~skcriteria.agg.RankResult.untied_rank_` to ensure
             a complete ranking without any ties.
         """
-        # Store instance variables as locals for efficiency
-        dmaker = self._dmaker
-        untier = self._untier
-        force = self._force
-
-        # Get initial ranking from primary decision maker
-        orank = dmaker.evaluate(dm)
-
-        # Early return if no ties exist in the original ranking
-        if not orank.has_ties_:
-            return orank
-
-        # Initialize variables for tie-breaking process
-        last_assigned_rank = 0
-        untied_rank_series = None
-
-        # Process each group of tied alternatives
-        for rank, alts in self._generate_tied_groups(orank):
-            # Get relative ranks for this tied group
-            relative_rank_series = self._get_relative_rank_series(
-                dm, alts, untier, last_assigned_rank
-            )
-
-            # Update the last assigned rank for sequential ordering
-            last_assigned_rank = np.max(relative_rank_series)
-
-            # Concatenate with previous results
-            untied_rank_series = pd.concat(
-                [untied_rank_series, relative_rank_series],
-            )
-
-        # Reorder to match original alternative ordering
-        untied_rank_series_sorted = untied_rank_series[orank.alternatives]
-
-        # Build method name and metadata
-        method_name = self._get_rank_method_name(orank, untier)
-        extra = self._patch_extra(orank, untier, forced=False)
-
-        # Create the tie-broken ranking result
-        untied_rank = RankResult(
-            method=method_name,
-            alternatives=orank.alternatives,
-            values=untied_rank_series_sorted.values,
-            extra=extra,
-        )
-
-        # Check if ties were successfully broken
-        if not untied_rank.has_ties_:
-            # Success: All ties resolved by fallback decision maker
-            return untied_rank
-
-        # Ties still remain after fallback decision maker
-        elif force:
-            # Force complete untying using untied_rank_ property
-            forced_values = untied_rank.untied_rank_
-            extra = self._patch_extra(orank, untier, forced=True)
-            untied_rank = RankResult(
-                method=method_name,
-                alternatives=orank.alternatives,
-                values=forced_values,
-                extra=extra,
-            )
-            return untied_rank
-        else:
-            # Warning: Ties remain and force=False
-            warnings.warn(
-                f"Ties still remain after applying fallback decision maker "
-                f"'{untier.get_method_name()}'. Consider setting force=True "
-                f"or using a different fallback method.",
-                TieUnresolvedWarning,
-                stacklevel=2,
-            )
-            return untied_rank
+        pass

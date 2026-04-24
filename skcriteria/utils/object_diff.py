@@ -56,7 +56,7 @@ class _Difference:
     def different_types(self):
         """Returns True if the left_type and right_type are different, and \
         False otherwise."""
-        return self.left_type is not self.right_type
+        pass
 
     @property
     def has_differences(self):
@@ -65,7 +65,7 @@ class _Difference:
         True if there are any differences, False otherwise.
 
         """
-        return self.different_types or bool(self.members_diff)
+        pass
 
     def __repr__(self):
         """Return a string representation of the object."""

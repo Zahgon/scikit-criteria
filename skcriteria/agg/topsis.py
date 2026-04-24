@@ -120,30 +120,12 @@ class TOPSIS(SKCDecisionMakerABC):
     @property
     def metric(self):
         """Which distance metric will be used."""
-        return self._metric
+        pass
 
     @doc_inherit(SKCDecisionMakerABC._evaluate_data)
     def _evaluate_data(self, matrix, objectives, weights, **kwargs):
-        if Objective.MIN.value in objectives:
-            warnings.warn(
-                "Although TOPSIS can operate with minimization objectives, "
-                "this is not recommended. Consider reversing the weights "
-                "for these cases."
-            )
-        rank, ideal, anti_ideal, similarity = topsis(
-            matrix,
-            objectives,
-            weights,
-            metric=self.metric,
-        )
-        return rank, {
-            "ideal": ideal,
-            "anti_ideal": anti_ideal,
-            "similarity": similarity,
-        }
+        pass
 
     @doc_inherit(SKCDecisionMakerABC._make_result)
     def _make_result(self, alternatives, values, extra):
-        return RankResult(
-            "TOPSIS", alternatives=alternatives, values=values, extra=extra
-        )
+        pass

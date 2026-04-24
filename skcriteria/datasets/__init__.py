@@ -59,21 +59,7 @@ def load_simple_stock_selection():
         3. RI (Min): Risk of the stock.
 
     """
-    dm = core.mkdm(
-        matrix=[
-            [7, 5, 35],
-            [5, 4, 26],
-            [5, 6, 28],
-            [3, 4, 36],
-            [1, 7, 30],
-            [5, 8, 30],
-        ],
-        objectives=[max, max, min],
-        weights=[2, 4, 1],
-        alternatives=["PE", "JN", "AA", "FX", "MM", "GN"],
-        criteria=["ROE", "CAP", "RI"],
-    )
-    return dm
+    pass
 
 
 def load_van2021evaluation(windows_size=7):
@@ -136,17 +122,4 @@ def load_van2021evaluation(windows_size=7):
     :cite:p:`rajkumar_2021`
 
     """
-    paths = {
-        7: _PATH / "van2021evaluation" / "windows_size_7.dmsy",
-        15: _PATH / "van2021evaluation" / "windows_size_15.dmsy",
-    }
-
-    path = paths.get(windows_size)
-    if path is None:
-        raise ValueError(
-            f"Windows size must be '7' or '15'. Found {windows_size!r}"
-        )
-
-    dm = io.read_dmsy(path)
-
-    return dm
+    pass

@@ -59,31 +59,14 @@ class SKCPipeline(SKCMethodABC):
     # INTERNALS ===============================================================
 
     def _validate_steps(self, steps):
-        if len(steps) < 2:
-            raise ValueError("Pipeline must have at least two step.")
-
-        for name, step in steps[:-1]:
-            if not isinstance(name, str):
-                raise TypeError("step names must be instance of str")
-            if not (hasattr(step, "transform") and callable(step.transform)):
-                raise TypeError(
-                    f"step '{name}' must implement 'transform()' method"
-                )
-
-        name, dmaker = steps[-1]
-        if not isinstance(name, str):
-            raise TypeError("step names must be instance of str")
-        if not (hasattr(dmaker, "evaluate") and callable(dmaker.evaluate)):
-            raise TypeError(
-                f"step '{name}' must implement 'evaluate()' method"
-            )
+        pass
 
     # PROPERTIES ==============================================================
 
     @property
     def steps(self):
         """List of steps of the pipeline."""
-        return list(self._steps)
+        pass
 
     @property
     def named_steps(self):
@@ -93,7 +76,7 @@ class SKCPipeline(SKCMethodABC):
         Keys are step names and values are steps parameters.
 
         """
-        return Bunch("steps", dict(self.steps))
+        pass
 
     # DUNDERS =================================================================
 
@@ -139,10 +122,7 @@ class SKCPipeline(SKCMethodABC):
             method.
 
         """
-        dm = self.transform(dm)
-        _, dmaker = self.steps[-1]
-        result = dmaker.evaluate(dm)
-        return result
+        pass
 
     def transform(self, dm):
         """Run the all the transformers.
@@ -158,9 +138,7 @@ class SKCPipeline(SKCMethodABC):
             Transformed decision matrix.
 
         """
-        for _, step in self.steps[:-1]:
-            dm = step.transform(dm)
-        return dm
+        pass
 
 
 # =============================================================================

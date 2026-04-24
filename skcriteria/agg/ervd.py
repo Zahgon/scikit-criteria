@@ -34,28 +34,7 @@ with hidden():
 
 def _value_function(matrix, reference_points, alpha, lambd, objectives):
     """Value function for ERVD."""
-    delta = matrix - reference_points  # Calculate the difference only one time
-
-    maximize_mask = np.broadcast_to(objectives == Objective.MAX, matrix.shape)
-
-    result = np.empty_like(matrix, dtype=float)
-
-    # MAX objectives
-    # masks
-    gains_min = (delta < 0) & ~maximize_mask
-    losses_min = ~gains_min & ~maximize_mask
-    gains_max = (delta > 0) & maximize_mask
-    losses_max = ~gains_max & maximize_mask
-
-    # apply the value function
-    result[gains_max] = delta[gains_max] ** alpha
-    result[losses_max] = -lambd * ((-delta[losses_max]) ** alpha)
-
-    # MIN objectives
-    result[gains_min] = (-delta[gains_min]) ** alpha
-    result[losses_min] = -lambd * (delta[losses_min] ** alpha)
-
-    return result
+    pass
 
 
 w_minkowski = functools.partial(distance.minkowski, p=1)
@@ -73,35 +52,7 @@ def ervd(
     **kwargs,
 ):
     """Execute ERVD without any validation."""
-    # apply the value function based on the maximize_mask
-    value_matrix = _value_function(
-        matrix, reference_points, alpha, lambd, objectives
-    )
-
-    # create the ideal and the anti ideal arrays
-    ideal = np.max(value_matrix, axis=0)
-    anti_ideal = np.min(value_matrix, axis=0)
-
-    # calculate distances
-    weight_or_none = weights if w_metric else None
-    s_plus = distance.cdist(
-        value_matrix, [ideal], metric=metric, w=weight_or_none, **kwargs
-    ).flatten()
-    s_minus = distance.cdist(
-        value_matrix, [anti_ideal], metric=metric, w=weight_or_none, **kwargs
-    ).flatten()
-
-    # relative closeness
-    similarity = s_minus / (s_plus + s_minus)
-
-    return (
-        rank.rank_values(similarity, reverse=True),
-        similarity,
-        ideal,
-        anti_ideal,
-        s_plus,
-        s_minus,
-    )
+    pass
 
 
 class ERVD(SKCDecisionMakerABC):
@@ -169,62 +120,35 @@ class ERVD(SKCDecisionMakerABC):
     @property
     def alpha_value(self):
         """Diminishing sensitivity parameter."""
-        return self._alpha
+        pass
 
     @property
     def lambda_value(self):
         """Attenuation factor of the losses."""
-        return self._lambd
+        pass
 
     @property
     def metric(self):
         """Which distance metric will be used."""
-        return self._metric
+        pass
 
     @property
     def w_metric(self):
         """Whether to use weights in the metric."""
-        return self._w_metric
+        pass
 
     @doc_inherit(SKCDecisionMakerABC._make_result)
     def _make_result(self, alternatives, values, extra):
-        return RankResult(
-            "ERVD", alternatives=alternatives, values=values, extra=extra
-        )
+        pass
 
     @doc_inherit(SKCDecisionMakerABC._evaluate_data)
     def _evaluate_data(
         self, matrix, objectives, weights, reference_points, **kwargs
     ):
-        rank, similarity, ideal, anti_ideal, s_plus, s_minus = ervd(
-            matrix,
-            objectives,
-            weights,
-            reference_points,
-            self.alpha_value,
-            self.lambda_value,
-            self.metric,
-            self.w_metric,
-        )
-
-        return rank, {
-            "similarity": similarity,
-            "ideal": ideal,
-            "anti_ideal": anti_ideal,
-            "s_plus": s_plus,
-            "s_minus": s_minus,
-        }
+        pass
 
     def _validate_reference_points(self, reference_points, matrix):
-        if reference_points is None:
-            raise ValueError(
-                "Reference points must be provided for ERVD evaluation."
-            )
-        if len(reference_points) != matrix.shape[1]:
-            raise ValueError(
-                "Reference points must match the number of criteria in "
-                "the decision matrix."
-            )
+        pass
 
     def evaluate(self, dm, *, reference_points=None):
         """Validate the dm and calculate and evaluate the alternatives.
@@ -241,17 +165,4 @@ class ERVD(SKCDecisionMakerABC):
         :py:class:`skcriteria.data.RankResult`
             Ranking.
         """
-        data = dm.to_dict()
-
-        self._validate_reference_points(reference_points, data["matrix"])
-
-        result_data, extra = self._evaluate_data(
-            **data, reference_points=reference_points
-        )
-
-        alternatives = data["alternatives"]
-        result = self._make_result(
-            alternatives=alternatives, values=result_data, extra=extra
-        )
-
-        return result
+        pass

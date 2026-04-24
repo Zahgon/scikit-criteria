@@ -49,22 +49,7 @@ class DecisionMatrixDominanceAccessor(AccessorABC):
         Compute the dominance is an O(n_C_2) algorithm, so lets use a cache.
 
         """
-        dm = self._dm
-
-        reverse = dm.minwhere
-
-        dominance_cache, alts_numpy = {}, {}
-
-        for a0, a1 in it.combinations(dm.alternatives, 2):
-            for aname in (a0, a1):
-                if aname not in alts_numpy:
-                    alts_numpy[aname] = dm.alternatives[aname]
-
-            dominance_cache[(a0, a1)] = rank.dominance(
-                alts_numpy[a0], alts_numpy[a1], reverse=reverse
-            )
-
-        return dominance_cache
+        pass
 
     def _cache_read(self, a0, a1):
         """Return the entry of the cache.
@@ -215,44 +200,7 @@ class DecisionMatrixDominanceAccessor(AccessorABC):
             Comparison of the two alternatives by criteria.
 
         """
-        # read the cache and extract the values
-        centry, ckreverted = self._cache_read(a0, a1)
-        performance_a0, performance_a1 = (
-            (centry.aDb, centry.bDa)
-            if not ckreverted
-            else (centry.bDa, centry.aDb)
-        )
-        where_aDb, where_bDa = (
-            (centry.aDb_where, centry.bDa_where)
-            if not ckreverted
-            else (centry.bDa_where, centry.aDb_where)
-        )
-        eq, eq_where = centry.eq, centry.eq_where
-
-        criteria = self._dm.criteria
-
-        alt_index = pd.MultiIndex.from_tuples(
-            [
-                ("Alternatives", a0),
-                ("Alternatives", a1),
-                ("Equals", ""),
-            ]
-        )
-        crit_index = pd.MultiIndex.from_product([["Criteria"], criteria])
-
-        df = pd.DataFrame(
-            [
-                pd.Series(where_aDb, name=alt_index[0], index=crit_index),
-                pd.Series(where_bDa, name=alt_index[1], index=crit_index),
-                pd.Series(eq_where, name=alt_index[2], index=crit_index),
-            ]
-        )
-
-        df["Performance"] = pd.Series(
-            [performance_a0, performance_a1, eq], index=df.index
-        )
-
-        return df
+        pass
 
     # The dominated ===========================================================
 
@@ -273,10 +221,7 @@ class DecisionMatrixDominanceAccessor(AccessorABC):
             by at least one other alternative.
 
         """
-        dom = self.dominance(strict=strict).any()
-        dom.name = dom.index.name
-        dom.index.name = "Alternatives"
-        return dom
+        pass
 
     @methodtools.lru_cache(maxsize=None)
     def dominators_of(self, a, *, strict=False):
@@ -296,17 +241,7 @@ class DecisionMatrixDominanceAccessor(AccessorABC):
             List of alternatives that dominate ``a``.
 
         """
-        dominance_a = self.dominance(strict=strict)[a]
-        if ~dominance_a.any():
-            return np.array([], dtype=str)
-
-        dominators = dominance_a.index[dominance_a]
-        for dominator in dominators:
-            dominators_dominators = self.dominators_of(
-                dominator, strict=strict
-            )
-            dominators = np.concatenate((dominators, dominators_dominators))
-        return dominators
+        pass
 
     def has_loops(self, *, strict=False):
         """Returns True if there is a loop in the dominance graph.
@@ -331,12 +266,4 @@ class DecisionMatrixDominanceAccessor(AccessorABC):
         and check if it is a DAG.
 
         """
-        adjacency_matrix = self.dominance(strict=strict)
-
-        dg = nx.from_pandas_adjacency(
-            adjacency_matrix, create_using=nx.DiGraph
-        )
-
-        is_dag = nx.is_directed_acyclic_graph(dg)
-
-        return not is_dag
+        pass

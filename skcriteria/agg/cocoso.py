@@ -33,25 +33,7 @@ with hidden():
 
 def cocoso(matrix, weights, lambda_value):
     """Execute CoCoSo without any validation."""
-    score_wsm = np.sum(matrix * weights, axis=1)
-    score_wpm = np.sum(matrix**weights, axis=1)
-
-    # calculate the arithmetic mean of sums of WSM and WPM scores.
-    sum_scores = score_wsm + score_wpm
-    k_a = sum_scores / np.sum(sum_scores)
-
-    # calculate the sum of relative scores of WSM and WPM compared to the best.
-    k_b = score_wsm / np.min(score_wsm) + score_wpm / np.min(score_wpm)
-
-    # calculate the balanced compromise of WSM and WPM models scores.
-    k_c = (lambda_value * score_wsm + (1 - lambda_value) * score_wpm) / (
-        lambda_value * np.max(score_wsm)
-        + (1 - lambda_value) * np.max(score_wpm)
-    )
-
-    score = (k_a * k_b * k_c) ** (1 / 3) + (k_a + k_b + k_c) * (1 / 3)
-
-    return rank.rank_values(score, reverse=True), score, k_a, k_b, k_c
+    pass
 
 
 class CoCoSo(SKCDecisionMakerABC):
@@ -98,21 +80,12 @@ class CoCoSo(SKCDecisionMakerABC):
     @property
     def lambda_value(self):
         """Balance parameter."""
-        return self._lambda_value
+        pass
 
     @doc_inherit(SKCDecisionMakerABC._evaluate_data)
     def _evaluate_data(self, matrix, weights, objectives, **kwargs):
-        if np.any(matrix < 0):
-            raise ValueError("CoCoSo can't operate with values <= 0")
-
-        if Objective.MIN.value in objectives:
-            raise ValueError("CoCoSo cannot operate on minimising criteria")
-
-        rank, score, k_a, k_b, k_c = cocoso(matrix, weights, self.lambda_value)
-        return rank, {"score": score, "k_a": k_a, "k_b": k_b, "k_c": k_c}
+        pass
 
     @doc_inherit(SKCDecisionMakerABC._make_result)
     def _make_result(self, alternatives, values, extra):
-        return RankResult(
-            "CoCoso", alternatives=alternatives, values=values, extra=extra
-        )
+        pass

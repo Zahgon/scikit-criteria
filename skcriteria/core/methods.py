@@ -90,7 +90,7 @@ class SKCMethodABC(metaclass=abc.ABCMeta):
 
     def get_method_name(self):
         """Return the name of the method as string."""
-        return type(self).__name__
+        pass
 
     def get_parameters(self):
         """Return the parameters of the method as dictionary."""

@@ -45,74 +45,22 @@ with hidden():
 
 def _any_zeroes(matrix):
     """Aux function to avoid division by zero."""
-    result = matrix
-    if np.any(result == 0):
-        result = np.add(result, 1e-5)
-    result = np.where(np.equal(result, 0), -1e-6, result)
-    return result
+    pass
 
 
 def _distance_from_avg(matrix, objectives, avg):
     """Aux function to calculate PDA and NDA."""
-    pda = np.zeros_like(matrix, dtype=float)
-    nda = np.zeros_like(matrix, dtype=float)
-
-    # Determine if the objective is beneficial or not
-    is_beneficial = np.equal(objectives, Objective.MAX.value)
-
-    # Avoid division by zero
-    divisor = _any_zeroes(avg)
-
-    diff_from_avg = np.subtract(matrix, avg)
-    max_zero_diff = np.maximum(0, diff_from_avg)
-    neg_max_zero_diff = np.maximum(0, np.multiply(-1, diff_from_avg))
-
-    # Calculate PDA
-    pda_filtered = np.where(is_beneficial, max_zero_diff, neg_max_zero_diff)
-    pda = np.divide(pda_filtered, divisor)
-
-    # Calculate NDA
-    nda_filtered = np.where(is_beneficial, neg_max_zero_diff, max_zero_diff)
-    nda = np.divide(nda_filtered, divisor)
-
-    return pda, nda
+    pass
 
 
 def _normalize_sum_pda_nda(pda, nda):
     """Normalize the sums of PDA and NDA."""
-    max_pda = np.max(pda)
-    max_nda = np.max(nda)
-
-    # Avoid division by zero
-    divisor = max_pda if max_pda != 0 else 1e-5
-    result_pda = np.divide(pda, divisor)
-
-    # Avoid division by zero
-    divisor = max_nda if max_nda != 0 else 1e-5
-    result_nda = np.subtract(1, np.divide(nda, divisor))
-
-    return result_pda, result_nda
+    pass
 
 
 def edas(matrix, weights, objectives):
     """Execute EDAS without any validation."""
-    # Determine the average solution for each criteria
-    average_solution = np.mean(matrix, axis=0)
-
-    # Calculate the positive (PDA) and distance (NDA) from average
-    pda, nda = _distance_from_avg(matrix, objectives, average_solution)
-
-    # Determine the weighted sum of PDA and NDA for all alternatives
-    sum_pda = np.sum(np.multiply(pda, weights), axis=1)
-    sum_nda = np.sum(np.multiply(nda, weights), axis=1)
-
-    # Normalize the values of weighted sums for all alternatives
-    normal_sum_pda, normal_sum_nda = _normalize_sum_pda_nda(sum_pda, sum_nda)
-
-    # Calculate the appraisal score for all alternatives
-    score = np.multiply(0.5, np.add(normal_sum_pda, normal_sum_nda))
-
-    return rank.rank_values(score, reverse=True), score
+    pass
 
 
 class EDAS(SKCDecisionMakerABC):
@@ -134,11 +82,8 @@ class EDAS(SKCDecisionMakerABC):
 
     @doc_inherit(SKCDecisionMakerABC._evaluate_data)
     def _evaluate_data(self, matrix, weights, objectives, **kwargs):
-        rank, score = edas(matrix, weights, objectives)
-        return rank, {"score": score}
+        pass
 
     @doc_inherit(SKCDecisionMakerABC._make_result)
     def _make_result(self, alternatives, values, extra):
-        return RankResult(
-            "EDAS", alternatives=alternatives, values=values, extra=extra
-        )
+        pass

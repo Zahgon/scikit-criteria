@@ -171,18 +171,18 @@ class RankInvariantChecker(SKCMethodABC):
     @property
     def dmaker(self):
         """The MCDA method, or pipeline to evaluate."""
-        return self._dmaker
+        pass
 
     @property
     def repeat(self):
         """How many times to mutate each suboptimal alternative."""
-        return self._repeat
+        pass
 
     @property
     def allow_missing_alternatives(self):
         """True if any mutation is allowed that does not possess all the \
         alternatives of the original decision matrix."""
-        return self._allow_missing_alternatives
+        pass
 
     @property
     def last_diff_strategy(self):
@@ -190,13 +190,13 @@ class RankInvariantChecker(SKCMethodABC):
         there is nothing immediately below it), this function calculates a \
         limit ceiling based on the bounds of all the other suboptimal \
         alternatives."""
-        return self._last_diff_strategy
+        pass
 
     @property
     def random_state(self):
         """Controls the random state to generate variations in the \
         sub-optimal alternatives."""
-        return self._random_state
+        pass
 
     # LOGIC ===================================================================
 
@@ -226,38 +226,7 @@ class RankInvariantChecker(SKCMethodABC):
             (``mute_next``).
 
         """
-        # TODO: room for improvement: pandas to numpy
-
-        # Here we generate a pandas Series of alternatives in order of ranking
-        alts = rank.to_series().sort_values().index.to_numpy(copy=True)
-
-        # We only need all but the best one.
-        not_best = alts[1:]
-
-        # we only need the rows without the best alternative
-        not_best_df = dm.matrix.loc[not_best]
-
-        # we need to create the index
-        not_best_and_next = dict(zip(not_best, np.roll(not_best, -1)))
-        not_best_and_next[not_best[-1]] = np.nan
-        not_best_and_next = list(not_best_and_next.items())
-        index = pd.MultiIndex.from_tuples(
-            not_best_and_next, names=["mutate", "mutate_next"]
-        )
-
-        # cleanup
-        del alts, not_best, not_best_and_next
-
-        # we create the differences
-        maximum_abs_noises = not_best_df.diff(-1).abs()
-        maximum_abs_noises.set_index(index, inplace=True)
-
-        # we apply the median as last
-        maximum_abs_noises.iloc[-1] = maximum_abs_noises.iloc[:-1].apply(
-            self.last_diff_strategy
-        )
-
-        return maximum_abs_noises
+        pass
 
     def _mutate_dm(self, *, dm, mutate, alternative_max_abs_noise, random):
         """Create a new decision matrix by replacing a suboptimal alternative \
@@ -297,30 +266,7 @@ class RankInvariantChecker(SKCMethodABC):
             Noise used to worsen the alternative.
 
         """
-        # TODO: room for improvement: pandas to numpy
-
-        # matrix with alternatives
-        # we need all the matrix as float for the noise
-        df = dm.matrix.astype(float)
-
-        noise = 0  # all noises == 0
-        while np.all(noise == 0):  # at least we need one noise > 0
-            # calculate the noises without sign
-            noise = alternative_max_abs_noise.apply(
-                lambda b: random.uniform(0, b)
-            )
-
-        # negate when the objective is to maximize
-        # onwards the noise is no longer absolute
-        noise[dm.maxwhere] *= -1
-
-        # apply the noise
-        df.loc[mutate] += noise
-
-        # transform the noised matrix into a dm
-        mutated_dm = dm.replace(matrix=df.to_numpy(copy=True), dtypes=None)
-
-        return mutated_dm, noise
+        pass
 
     def _generate_mutations(self, *, dm, rrank, repeat, random):
         """Generate all experiments data.
@@ -354,22 +300,7 @@ class RankInvariantChecker(SKCMethodABC):
             Noise used to worsen the 'mutated' alternative.
 
         """
-        # check the maximum absolute difference between any alternative and
-        # the next one in the ranking to establish a worse-limit
-        maximum_abs_noises = self._maximum_abs_noises(dm=dm, rank=rrank)
-
-        # we repeat the experiment _repeats time
-        for iteration in range(repeat):
-            # we iterate over every sub optimal alternative
-            for (mutated, _), alt_max_anoise in maximum_abs_noises.iterrows():
-                # create the new matrix with a worse alternative than mutate
-                mutated_dm, noise = self._mutate_dm(
-                    dm=dm,
-                    mutate=mutated,
-                    alternative_max_abs_noise=alt_max_anoise,
-                    random=random,
-                )
-                yield iteration, mutated, mutated_dm, noise
+        pass
 
     def _add_mutation_info_to_rank(
         self,
@@ -417,63 +348,7 @@ class RankInvariantChecker(SKCMethodABC):
             attribute.
 
         """
-        # extract the original data
-        method = str(rank.method)
-        alternatives = rank.alternatives.copy()
-        values = rank.values.copy()
-        extra = dict(rank.extra_.items())
-
-        # we check if the decision_maker did not eliminate any alternatives
-        alts_diff = np.setxor1d(alternatives, full_alternatives)
-        has_missing_alternatives = len(alts_diff) > 0
-
-        # check for the missing alternatives
-        if has_missing_alternatives:
-            # if a missing alternative are not allowed must raise an error
-            if not allow_missing_alternatives:
-                missing_alts = set(alts_diff)
-                where_error = (
-                    f"mutation {mutated!r} of iteration {iteration}"
-                    if mutated is not None
-                    else "Reference run"
-                )
-                raise ValueError(
-                    f"Missing alternative/s {missing_alts!r} in {where_error}"
-                )
-
-            # add missing alternatives with the  worst ranking + 1
-            fill_values = np.full_like(alts_diff, rank.rank_.max() + 1)
-
-            # concatenate the missing alternatives and the new rankings
-            alternatives = np.concatenate((alternatives, alts_diff))
-            values = np.concatenate((values, fill_values))
-
-        # change the method name if this is part of a mutation
-        if (mutated, iteration) != (None, None):
-            method = f"{method}+RInvCheck+{mutated}_{iteration}"
-            noise = noise.copy()
-
-        # patch the new data
-        extra["rank_inv_check"] = Bunch(
-            "rank_inv_check",
-            {
-                "iteration": iteration,
-                "mutated": mutated,
-                "noise": noise,
-                "missing_alternatives": alts_diff,
-            },
-        )
-
-        extra["rrt1"] = extra["rank_inv_check"]
-
-        # return the new rank result
-        patched_rank = RankResult(
-            method=method,
-            alternatives=alternatives,
-            values=values,
-            extra=extra,
-        )
-        return patched_rank
+        pass
 
     def evaluate(self, dm):
         """Executes a the invariance test.
@@ -495,57 +370,4 @@ class RankInvariantChecker(SKCMethodABC):
             alternative.
 
         """
-        # FIRST THE DATA THAT WILL BE USED IN ALL THE ITERATIONS ==============
-
-        # the test configuration
-        dmaker = self.dmaker
-        allow_missing_alternatives = self.allow_missing_alternatives
-        repeat = self.repeat
-        random = self.random_state
-
-        # all alternatives to be used to check consistency
-        full_alternatives = dm.alternatives
-
-        # we need a first reference ranking
-        rrank = dmaker.evaluate(dm)
-        patched_rrank = self._add_mutation_info_to_rank(
-            rank=rrank,
-            mutated=None,
-            noise=None,
-            iteration=None,
-            full_alternatives=full_alternatives,
-            allow_missing_alternatives=allow_missing_alternatives,
-        )
-
-        # Here we create a containers for the rank comparator starting with
-        # the reference rank
-        names, results = ["Reference"], [patched_rrank]
-
-        # START EXPERIMENTS ===================================================
-        mutants_generator = self._generate_mutations(
-            dm=dm,
-            rrank=patched_rrank,
-            repeat=repeat,
-            random=random,
-        )
-        for it, mutated, mdm, noise in mutants_generator:
-            # calculate the new rank
-            mrank = dmaker.evaluate(mdm)
-
-            # add info about the mutation to rhe rank
-            patched_mrank = self._add_mutation_info_to_rank(
-                rank=mrank,
-                mutated=mutated,
-                noise=noise,
-                iteration=it,
-                full_alternatives=full_alternatives,
-                allow_missing_alternatives=allow_missing_alternatives,
-            )
-
-            # store the information
-            names.append(f"M.{mutated}")
-            results.append(patched_mrank)
-
-        # manually creates a new RankComparator
-        named_ranks = unique_names(names=names, elements=results)
-        return RanksComparator(named_ranks, extra={})
+        pass

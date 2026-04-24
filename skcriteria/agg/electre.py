@@ -113,18 +113,7 @@ def discordance(matrix, objectives):
 
 def electre1(matrix, objectives, weights, p=0.65, q=0.35):
     """Execute ELECTRE1 without any validation."""
-    # get the concordance and discordance info
-    matrix_concordance = concordance(matrix, objectives, weights)
-    matrix_discordance = discordance(matrix, objectives)
-
-    with np.errstate(invalid="ignore"):
-        outrank = (matrix_concordance >= p) & (matrix_discordance <= q)
-
-    # TODO: remove loops
-
-    kernel = ~outrank.any(axis=0)
-
-    return kernel, outrank, matrix_concordance, matrix_discordance
+    pass
 
 
 class ELECTRE1(SKCDecisionMakerABC):
@@ -171,29 +160,20 @@ class ELECTRE1(SKCDecisionMakerABC):
     @property
     def p(self):
         """Concordance threshold."""
-        return self._p
+        pass
 
     @property
     def q(self):
         """Discordance threshold."""
-        return self._q
+        pass
 
     @doc_inherit(SKCDecisionMakerABC._evaluate_data)
     def _evaluate_data(self, matrix, objectives, weights, **kwargs):
-        kernel, outrank, matrix_concordance, matrix_discordance = electre1(
-            matrix, objectives, weights, self.p, self.q
-        )
-        return kernel, {
-            "outrank": outrank,
-            "matrix_concordance": matrix_concordance,
-            "matrix_discordance": matrix_discordance,
-        }
+        pass
 
     @doc_inherit(SKCDecisionMakerABC._make_result)
     def _make_result(self, alternatives, values, extra):
-        return KernelResult(
-            "ELECTRE1", alternatives=alternatives, values=values, extra=extra
-        )
+        pass
 
 
 # =============================================================================
@@ -448,66 +428,32 @@ class ELECTRE2(SKCDecisionMakerABC):
     @property
     def p0(self):
         """Concordance threshold 0."""
-        return self._p0
+        pass
 
     @property
     def p1(self):
         """Concordance threshold 1."""
-        return self._p1
+        pass
 
     @property
     def p2(self):
         """Concordance threshold 2."""
-        return self._p2
+        pass
 
     @property
     def q0(self):
         """Discordance threshold 0."""
-        return self._q0
+        pass
 
     @property
     def q1(self):
         """Discordance threshold 1."""
-        return self._q1
+        pass
 
     @doc_inherit(SKCDecisionMakerABC._evaluate_data)
     def _evaluate_data(self, matrix, objectives, weights, **kwargs):
-        (
-            ranking,
-            ranking_direct,
-            ranking_inverted,
-            matrix_concordance,
-            matrix_discordance,
-            matrix_wor,
-            outrank_s,
-            outrank_w,
-            score,
-        ) = electre2_gomez2004tomada(
-            matrix,
-            objectives,
-            weights,
-            self.p0,
-            self.p1,
-            self.p2,
-            self.q0,
-            self.q1,
-        )
-        return ranking, {
-            "ranking_direct": ranking_direct,
-            "ranking_inverted": ranking_inverted,
-            "matrix_concordance": matrix_concordance,
-            "matrix_discordance": matrix_discordance,
-            "matrix_wor": matrix_wor,
-            "outrank_s": outrank_s,
-            "outrank_w": outrank_w,
-            "score": score,
-        }
+        pass
 
     @doc_inherit(SKCDecisionMakerABC._make_result)
     def _make_result(self, alternatives, values, extra):
-        return RankResult(
-            "ELECTRE2",
-            alternatives=alternatives,
-            values=values,
-            extra=extra,
-        )
+        pass

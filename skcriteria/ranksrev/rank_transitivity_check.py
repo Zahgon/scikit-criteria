@@ -140,19 +140,7 @@ def _in_degree_sort(dag):
     >>> # C is at level 2 (depends on A and B)
     >>> # D is at level 3 (depends on C)
     """
-    graph_reduction = nx.transitive_reduction(dag)
-    groups_sort = []
-
-    while graph_reduction.nodes:
-        group = [
-            node
-            for node in list(graph_reduction.nodes)
-            if graph_reduction.in_degree(node) == 0
-        ]
-        groups_sort.append(group)
-        graph_reduction.remove_nodes_from(group)
-
-    return groups_sort
+    pass
 
 
 def _assign_rankings(groups):
@@ -203,12 +191,7 @@ def _assign_rankings(groups):
     >>> # C is second (rank 2)
     >>> # D and E are tied for third place (rank 3)
     """
-    rankings = {}
-    for rank_number, group in enumerate(groups, start=1):
-        for item in group:
-            rankings[item] = rank_number
-
-    return rankings
+    pass
 
 
 def _format_transitivity_cycles(cycles):
@@ -481,44 +464,44 @@ class RankTransitivityChecker(SKCMethodABC):
     @property
     def dmaker(self):
         """The MCDA method, or pipeline to evaluate."""
-        return self._dmaker
+        pass
 
     @property
     def fallback(self):
         """The MCDA method, or pipeline to evaluate for tie breaking."""
-        return self._fallback
+        pass
 
     @property
     def random_state(self):
         """Controls the random state to generate variations in the \
         suboptimal alternatives."""
-        return self._random_state
+        pass
 
     @property
     def allow_missing_alternatives(self):
         """Whether rankings are allowed that don't contain all original \
         alternatives."""
-        return self._allow_missing_alternatives
+        pass
 
     @property
     def cycle_removal_strategy(self):
         """The strategy function used for breaking transitivity cycles."""
-        return self._cycle_removal_strategy
+        pass
 
     @property
     def max_ranks(self):
         """Maximum number of rankings to be generated."""
-        return self._max_ranks
+        pass
 
     @property
     def parallel_backend(self):
         """The parallel backend used to generate all the alternatives."""
-        return self._parallel_backend
+        pass
 
     @property
     def n_jobs(self):
         """The number of parallel jobs used in the pairwise evaluations."""
-        return self._n_jobs
+        pass
 
     # LOGIC ===================================================================
 
@@ -555,8 +538,7 @@ class RankTransitivityChecker(SKCMethodABC):
         approaches in multi-criteria decision making, where the overall
         problem is decomposed into smaller two-alternative subproblems.
         """
-        sub_dm = decision_matrix.loc[alternative_pair]
-        return self._pair_evaluator.evaluate(sub_dm)
+        pass
 
     def _get_graph_edges(self, results, decision_matrix):
         """
@@ -587,23 +569,7 @@ class RankTransitivityChecker(SKCMethodABC):
             mechanism
         - Output format is suitable for constructing preference graphs
         """
-        edges = []
-
-        # Get the rank untier strategy
-        for rr in results:
-            # Access the names of the compared alternatives
-            alt_names = rr.alternatives
-
-            # Access the ranking assigned by the model
-            ranks = rr.rank_
-
-            # Identify which one is ranked better (lower number is better)
-            if ranks[0] < ranks[1]:
-                edges.append((alt_names[0], alt_names[1]))
-            else:
-                edges.append((alt_names[1], alt_names[0]))
-
-        return edges
+        pass
 
     def _add_break_info_to_rank(
         self, rank, dag, removed_edges, full_alternatives, iteration
@@ -645,45 +611,7 @@ class RankTransitivityChecker(SKCMethodABC):
                 - acyclic_graph: the resulting DAG
                 - removed_edges: edges removed during cycle breaking
         """
-        alternatives = rank.alternatives
-        values = rank.values
-        method = rank.method
-        if dag:
-            method = f"{method} + RRT3 RECOMPOSITION_{iteration}"
-
-        # we check if the decision_maker did not eliminate any alternatives
-        alts_diff = np.setxor1d(alternatives, full_alternatives)
-        has_missing_alternatives = len(alts_diff) > 0
-
-        if has_missing_alternatives:
-            # if a missing alternative are not allowed must raise an error
-            if not self._allow_missing_alternatives:
-                raise ValueError(f"Missing alternative/s {set(alts_diff)!r}")
-
-            # add missing alternatives with the  worst ranking + 1
-            fill_values = np.full_like(alts_diff, rank.rank_.max() + 1)
-
-            # concatenate the missing alternatives and the new rankings
-            alternatives = np.concatenate((alternatives, alts_diff))
-            values = np.concatenate((values, fill_values))
-
-        extra = dict(rank.extra_.items())
-
-        extra["transitivity_check"] = Bunch(
-            "transitivity_check",
-            {
-                "acyclic_graph": dag,
-                "removed_edges": removed_edges,
-                "missing_alternatives": alts_diff,
-            },
-        )
-
-        return RankResult(
-            method=method,
-            alternatives=alternatives,
-            values=values,
-            extra=extra,
-        )
+        pass
 
     def _create_rank_from_dag(
         self, rrank, dag, removed_edges, full_alternatives, iteration=1
@@ -724,22 +652,7 @@ class RankTransitivityChecker(SKCMethodABC):
             - values: New ranking values computed from DAG in-degree sorting
             - extra: Enhanced extra information
         """
-        alternative_rank_value = _assign_rankings(_in_degree_sort(dag))
-
-        rank = RankResult(
-            method=rrank.method,
-            alternatives=rrank.alternatives,
-            values=np.array(
-                [alternative_rank_value[alt] for alt in rrank.alternatives]
-            ),
-            extra=rrank.extra_,
-        )
-
-        rank = self._add_break_info_to_rank(
-            rank, dag, removed_edges, full_alternatives, iteration
-        )
-
-        return rank
+        pass
 
     def _generate_reconstructed_ranks(self, graph, rrank, full_alternatives):
         """
@@ -771,33 +684,7 @@ class RankTransitivityChecker(SKCMethodABC):
                 corresponding to a different acyclic decomposition of the
                 original graph
         """
-        ranks = []
-
-        if nx.is_directed_acyclic_graph(graph):
-            rank = self._create_rank_from_dag(
-                rrank,
-                graph,
-                removed_edges=None,
-                full_alternatives=full_alternatives,
-            )
-            ranks.append(rank)
-
-            return ranks
-
-        acyclic_graphs = generate_acyclic_graphs(
-            graph,
-            strategy=self._cycle_removal_strategy,
-            max_graphs=self._max_ranks,
-            seed=self._random_state,
-        )
-
-        for iteration, (dag, removed_edges) in enumerate(acyclic_graphs):
-            rank = self._create_rank_from_dag(
-                rrank, dag, removed_edges, full_alternatives, iteration + 1
-            )
-            ranks.append(rank)
-
-        return ranks
+        pass
 
     def _dominance_graph(self, dm, rrank):
         """
@@ -827,30 +714,7 @@ class RankTransitivityChecker(SKCMethodABC):
             - All alternatives are guaranteed to be present as nodes, even if
                 isolated
         """
-        # Generate all pairwise combinations of alternatives
-        pairwise_combinations = map(
-            list, it.combinations(rrank.alternatives, 2)
-        )
-
-        # Parallel processing of all pairwise sub-matrices
-        # Each resulting sub-matrix has 2 alternatives × k original criteria
-        # TODO: Probar sacar paralelismo
-        with joblib.Parallel(
-            prefer=self._parallel_backend, n_jobs=self._n_jobs
-        ) as P:
-            delayed_evaluation = joblib.delayed(
-                self._evaluate_pairwise_submatrix
-            )
-            results = P(
-                delayed_evaluation(dm, pair) for pair in pairwise_combinations
-            )
-
-        edges = self._get_graph_edges(results, dm)
-
-        # Create directed graph
-        graph = nx.DiGraph(edges)
-
-        return graph
+        pass
 
     def _calculate_transitivity_break(self, graph):
         """
@@ -877,15 +741,7 @@ class RankTransitivityChecker(SKCMethodABC):
             actual cycles to the theoretical maximum number of possible cycles
             for a graph with the given number of nodes.
         """
-        trans_break = list(nx.simple_cycles(graph, length_bound=3))
-
-        trans_break = _format_transitivity_cycles(trans_break)
-
-        trans_break_rate = len(trans_break) / _transitivity_break_bound(
-            len(graph.nodes)
-        )
-
-        return trans_break, trans_break_rate
+        pass
 
     def _generate_graph_data(self, dm, rrank):
         """
@@ -914,15 +770,7 @@ class RankTransitivityChecker(SKCMethodABC):
             Normalized rate of transitivity violations
             (0.0 = perfect transitivity).
         """
-        # Create pairwise dominance graph
-        graph = self._dominance_graph(dm, rrank)
-
-        # Calculate transitivity break, and it's rate
-        trans_break, trans_break_rate = self._calculate_transitivity_break(
-            graph
-        )
-
-        return graph, trans_break, trans_break_rate
+        pass
 
     def _test_criterion_2(self, dm, orank):
         """
@@ -962,13 +810,7 @@ class RankTransitivityChecker(SKCMethodABC):
         rankings. Perfect transitivity means that if alternative A dominates B
         and B dominates C, then A must also dominate C.
         """
-        # make the pairwise dominance graph and calculate transitivity metrics
-        graph, trans_break, trans_break_rate = self._generate_graph_data(
-            dm, orank
-        )
-
-        test_criterion_2 = trans_break_rate == 0
-        return test_criterion_2, graph, trans_break, trans_break_rate
+        pass
 
     def _test_criterion_3(self, test_criterion_2, rrank, returned_ranks):
         """
@@ -993,10 +835,7 @@ class RankTransitivityChecker(SKCMethodABC):
             first recomposed ranking
             - False: Either test criterion 2 failed OR rankings differ
         """
-        return (
-            test_criterion_2
-            and (rrank.values == returned_ranks[0].values).all()
-        )
+        pass
 
     def evaluate(self, *, dm):
         """
@@ -1027,48 +866,4 @@ class RankTransitivityChecker(SKCMethodABC):
                 - transitivity_break: List of transitivity violations
                 - transitivity_break_rate: Normalized violation rate
         """
-        dmaker = self._dmaker
-        full_alternatives = dm.alternatives
-
-        # we need a first reference ranking
-        rrank = dmaker.evaluate(dm)
-        patched_rrank = self._add_break_info_to_rank(
-            rrank,
-            dag=None,
-            removed_edges=None,
-            full_alternatives=full_alternatives,
-            iteration=None,
-        )
-
-        # make the pairwise dominance graph and calculate transitivity metrics
-        test_criterion_2, graph, trans_break, trans_break_rate = (
-            self._test_criterion_2(dm, rrank)
-        )
-
-        # get the ranks from the graph
-        reconstructed_ranks = self._generate_reconstructed_ranks(
-            graph, rrank, full_alternatives
-        )
-
-        test_criterion_3 = self._test_criterion_3(
-            test_criterion_2, patched_rrank, reconstructed_ranks
-        )
-
-        names = ["Original"] + [
-            f"Recomposition{i+1}" for i in range(len(reconstructed_ranks))
-        ]
-
-        named_ranks = unique_names(
-            names=names, elements=[patched_rrank] + reconstructed_ranks
-        )
-
-        return RanksComparator(
-            named_ranks,
-            extra={
-                "test_criterion_2": test_criterion_2,
-                "pairwise_dominance_graph": graph,
-                "test_criterion_3": test_criterion_3,
-                "transitivity_break": trans_break,
-                "transitivity_break_rate": trans_break_rate,
-            },
-        )
+        pass

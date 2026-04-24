@@ -76,15 +76,7 @@ class SKCWeighterABC(SKCTransformerABC):
 
     @doc_inherit(SKCTransformerABC._transform_data)
     def _transform_data(self, matrix, objectives, weights, **kwargs):
-        new_weights = self._weight_matrix(
-            matrix=matrix, objectives=objectives, weights=weights
-        )
-
-        kwargs.update(
-            matrix=matrix, objectives=objectives, weights=new_weights
-        )
-
-        return kwargs
+        pass
 
 
 # =============================================================================
@@ -127,9 +119,7 @@ def equal_weights(matrix, base_value=1):
         array([0.5, 0.5])
 
     """
-    ncriteria = np.shape(matrix)[1]
-    weights = base_value / ncriteria
-    return np.full(ncriteria, weights, dtype=float)
+    pass
 
 
 class EqualWeighter(SKCWeighterABC):
@@ -148,11 +138,11 @@ class EqualWeighter(SKCWeighterABC):
     @property
     def base_value(self):
         """Value to be normalized by the number of criteria."""
-        return self._base_value
+        pass
 
     @doc_inherit(SKCWeighterABC._weight_matrix)
     def _weight_matrix(self, matrix, **kwargs):
-        return equal_weights(matrix, self.base_value)
+        pass
 
 
 # =============================================================================
@@ -192,8 +182,7 @@ def std_weights(matrix):
          array([0.5, 0.5])
 
     """
-    std = np.std(matrix, axis=0, ddof=1)
-    return std / np.sum(std)
+    pass
 
 
 class StdWeighter(SKCWeighterABC):
@@ -203,7 +192,7 @@ class StdWeighter(SKCWeighterABC):
 
     @doc_inherit(SKCWeighterABC._weight_matrix)
     def _weight_matrix(self, matrix, **kwargs):
-        return std_weights(matrix)
+        pass
 
 
 # =============================================================================
@@ -229,10 +218,7 @@ def entropy_weights(matrix):
         Calculate the entropy of a distribution for given probability values.
 
     """
-    base = len(matrix)
-    entropy = scipy.stats.entropy(matrix, base=base, axis=0)
-    entropy_divergence = 1 - entropy
-    return entropy_divergence / np.sum(entropy_divergence)
+    pass
 
 
 class EntropyWeighter(SKCWeighterABC):
@@ -257,7 +243,7 @@ class EntropyWeighter(SKCWeighterABC):
 
     @doc_inherit(SKCWeighterABC._weight_matrix)
     def _weight_matrix(self, matrix, **kwargs):
-        return entropy_weights(matrix)
+        pass
 
 
 # =============================================================================
@@ -409,25 +395,16 @@ class CRITIC(SKCWeighterABC):
     @property
     def scale(self):
         """Return if it is necessary to scale the data."""
-        return self._scale
+        pass
 
     @property
     def correlation(self):
         """Correlation function."""
-        return self._correlation
+        pass
 
     @doc_inherit(SKCWeighterABC._weight_matrix)
     def _weight_matrix(self, matrix, objectives, **kwargs):
-        if Objective.MIN.value in objectives:
-            warnings.warn(
-                "Although CRITIC can operate with minimization objectives, "
-                "this is not recommended. Consider reversing the weights "
-                "for these cases."
-            )
-
-        return critic_weights(
-            matrix, objectives, correlation=self.correlation, scale=self.scale
-        )
+        pass
 
 
 @deprecated(
@@ -451,43 +428,12 @@ def _merec_norm(matrix, objectives):
     For benefit criteria, divide by the column maximum.
     For cost criteria, divide the column minimum by each value.
     """
-    where_max = np.equal(objectives, Objective.MAX.value)
-
-    maxs = matrix.max(axis=0)
-    mins = matrix.min(axis=0)
-
-    normalized_matrix = np.where(where_max, mins / matrix, matrix / maxs)
-
-    return normalized_matrix
+    pass
 
 
 def merec_weights(matrix, objectives):
     """Execute the MEREC method without any validation."""
-    matrix = np.asarray(matrix, dtype=float)
-    n_criteria = matrix.shape[1]
-
-    # Apply MEREC normalization based on each criterion's objective.
-    normalized_matrix = _merec_norm(matrix, objectives=objectives)
-
-    # overall performance of each alternative using all criteria.
-    performance = np.log(
-        1 + np.mean(np.abs(np.log(normalized_matrix)), axis=1, keepdims=True)
-    )
-
-    # performance of each alternative after removing each criterion.
-    log_matrix = np.abs(np.log(normalized_matrix))
-    exclusion_mask = np.ones((n_criteria, n_criteria)) - np.eye(
-        n_criteria
-    )  # mask to exclude one criterion at a time
-    performance_reduce = np.log(1 + (log_matrix @ exclusion_mask) / n_criteria)
-
-    # deviations between full and reduced performance.
-    deviations = np.sum(np.abs(performance_reduce - performance), axis=0)
-
-    # normalize the deviations to obtain criterion weights.
-    weights = deviations / np.sum(deviations)
-
-    return weights
+    pass
 
 
 class MEREC(SKCWeighterABC):
@@ -509,7 +455,7 @@ class MEREC(SKCWeighterABC):
 
     @doc_inherit(SKCWeighterABC._weight_matrix)
     def _weight_matrix(self, matrix, objectives, **kwargs):
-        return merec_weights(matrix, objectives=objectives)
+        pass
 
 
 # =============================================================================
@@ -536,19 +482,7 @@ def gini_weights(matrix):
         \sum_{i=1}^n x_i
         } \right)
     """
-    n = matrix.shape[0]
-    sorted_columns = np.sort(matrix, axis=0)
-    column_sums = np.sum(sorted_columns, axis=0)
-
-    # sum_of_cumulatives is the nested sum described in the formula above:
-    # sum from i = 1 to n of (sum from j = 1 to i of x_j)
-    cumulative_sums = np.cumsum(sorted_columns, axis=0)
-    sum_of_cumulatives = np.sum(cumulative_sums, axis=0)
-
-    gini = (n + 1 - 2 * sum_of_cumulatives / column_sums) / n
-
-    # weights are the normalized ginis of each column
-    return gini / np.sum(gini)
+    pass
 
 
 class GiniWeighter(SKCWeighterABC):
@@ -569,7 +503,7 @@ class GiniWeighter(SKCWeighterABC):
 
     @doc_inherit(SKCWeighterABC._weight_matrix)
     def _weight_matrix(self, matrix, **kwargs):
-        return gini_weights(matrix)
+        pass
 
 
 # =============================================================================
@@ -684,12 +618,4 @@ class RANCOM(SKCWeighterABC):
 
     @doc_inherit(SKCWeighterABC._weight_matrix)
     def _weight_matrix(self, matrix, objectives, weights):
-        if len(weights) < 5:
-            warnings.warn(
-                "RANCOM method proves to be a more suitable solution to "
-                "handle the expert inaccuracies for the problems with 5 or "
-                "more criteria. Despite this, nothing prevents its use with "
-                "four or fewer."
-            )
-
-        return rancom_weights(weights)
+        pass

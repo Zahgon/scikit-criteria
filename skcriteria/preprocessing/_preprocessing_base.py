@@ -64,13 +64,7 @@ class SKCTransformerABC(SKCMethodABC):
             Transformed decision matrix.
 
         """
-        data = dm.to_dict()
-
-        transformed_data = self._transform_data(**data)
-
-        transformed_dm = DecisionMatrix.from_mcda_data(**transformed_data)
-
-        return transformed_dm
+        pass
 
     def transform(self, dm):
         """Perform transformation on `dm`.
@@ -86,7 +80,7 @@ class SKCTransformerABC(SKCMethodABC):
             Transformed decision matrix.
 
         """
-        return self._transform_dm(dm)
+        pass
 
 
 # =============================================================================
@@ -130,7 +124,7 @@ class SKCMatrixAndWeightTransformerABC(SKCTransformerABC):
     @property
     def target(self):
         """Determine which part of the DecisionMatrix will be transformed."""
-        return self._target
+        pass
 
     @abc.abstractmethod
     def _transform_weights(self, weights):
@@ -168,17 +162,4 @@ class SKCMatrixAndWeightTransformerABC(SKCTransformerABC):
 
     @doc_inherit(SKCTransformerABC._transform_data)
     def _transform_data(self, matrix, weights, **kwargs):
-        transformed_mtx = matrix
-        transformed_weights = weights
-
-        if self._target in (self._TARGET_MATRIX, self._TARGET_BOTH):
-            transformed_mtx = self._transform_matrix(matrix)
-
-        if self._target in (self._TARGET_WEIGHTS, self._TARGET_BOTH):
-            transformed_weights = self._transform_weights(weights)
-
-        kwargs.update(
-            matrix=transformed_mtx, weights=transformed_weights, dtypes=None
-        )
-
-        return kwargs
+        pass
